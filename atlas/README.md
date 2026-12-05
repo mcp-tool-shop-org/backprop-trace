@@ -1,16 +1,14 @@
 # backprop-trace: how it works
 
-Mapped at 2026-12-05 from commit f598bed by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit eb357a7 by Atlas 1.28.0.
 
 ## What this is
 
 10 parts, mostly JSON data (242 files); code in TypeScript (148), Python (5), JavaScript (4), CSS (2) and Astro (1). Work enters through 7 doors; ci and Release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bp. People import @mcptoolshop/backprop-trace.
 
-## What changed since 2026-11-12 (ce06a6d)
+## What changed since 2026-12-05 (f598bed)
 
-- codeql now also starts by hand.
-- pack-smoke now also starts by hand.
-- 7 files changed content, across 3 parts.
+Nothing structural changed since 2026-12-05; 1 file changed content.
 
 ## What comes in
 

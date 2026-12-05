@@ -63,44 +63,32 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 7,
+      "assigned": 0,
+      "changed": 1,
       "moved": 0,
-      "parts": 3,
-      "removed": 0
+      "parts": 1,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "codeql now also starts by hand.",
-        "subjects": [
-          ".github/workflows/codeql.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "pack-smoke now also starts by hand.",
-        "subjects": [
-          ".github/workflows/pack-smoke.yml"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "7 files changed content, across 3 parts.",
+        "sentence": "Nothing structural changed since 2026-12-05; 1 file changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "ce06a6db19c5036966709fb0116f6705a136ee21",
-      "generatedAt": "2026-11-12T00:55:45.687Z"
+      "commit": "f598bed7c0c1ba70a8d4119b95465f80b9e6371f",
+      "generatedAt": "2026-12-05T18:40:39.490Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "f598bed7c0c1ba70a8d4119b95465f80b9e6371f",
+  "commit": "eb357a71ec5f8a12cf206ec19505ef4636f4799e",
   "defaultBranch": "main",
   "derived": "10 parts, mostly JSON data (242 files); code in TypeScript (148), Python (5), JavaScript (4), CSS (2) and Astro (1). Work enters through 7 doors; ci and Release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bp. People import @mcptoolshop/backprop-trace.",
   "doors": [
@@ -608,7 +596,7 @@
       "to": "src"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [
     {
       "place": "fixtures/bad/",
@@ -907,7 +895,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-05T18:40:39.490Z",
+  "generatedAt": "2026-12-05T19:35:34.174Z",
   "limits": [
     "1 import site names a declared dependency that shares its name with a local module (jax); it is read as the dependency, which is not in this repository.",
     "15 writes and 11 reads use paths built at run time and are not named here.",
