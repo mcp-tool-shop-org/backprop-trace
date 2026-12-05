@@ -63,108 +63,44 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 1,
+      "changed": 7,
       "moved": 0,
-      "parts": 1,
+      "parts": 3,
       "removed": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "codeql now also starts by hand.",
+        "subjects": [
+          ".github/workflows/codeql.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "pack-smoke now also starts by hand.",
+        "subjects": [
+          ".github/workflows/pack-smoke.yml"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-11; 1 file changed content.",
+        "sentence": "7 files changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "e1d9d4aac6e5962997a175c60b7602cac9984f7a",
-      "generatedAt": "2026-11-11T22:09:17.406Z"
+      "commit": "ce06a6db19c5036966709fb0116f6705a136ee21",
+      "generatedAt": "2026-11-12T00:55:45.687Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
-  "changesTogether": [
-    {
-      "a": "scripts/build-pytorch-helper-fixtures.mjs",
-      "b": "test/import-pytorch-helper.test.ts",
-      "either": 6,
-      "partLabels": [
-        "scripts",
-        "test"
-      ],
-      "parts": [
-        "scripts",
-        "test"
-      ],
-      "relation": "none",
-      "shared": 6
-    },
-    {
-      "a": "src/schema-loader.ts",
-      "b": "src/validate.ts",
-      "either": 11,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 9
-    },
-    {
-      "a": "src/emit.ts",
-      "b": "src/general-engine.ts",
-      "either": 13,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 9
-    },
-    {
-      "a": "src/general-engine.ts",
-      "b": "src/schema-loader.ts",
-      "either": 13,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 9
-    },
-    {
-      "a": "src/general-engine.ts",
-      "b": "src/validate.ts",
-      "either": 13,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 9
-    }
-  ],
+  "changesTogether": [],
   "changesTogetherNote": [
-    "1 file changed together with its own test, as expected.",
-    "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
-  "changesTogetherWithTests": 1,
-  "commit": "ce06a6db19c5036966709fb0116f6705a136ee21",
+  "changesTogetherWithTests": 0,
+  "commit": "f598bed7c0c1ba70a8d4119b95465f80b9e6371f",
   "defaultBranch": "main",
   "derived": "10 parts, mostly JSON data (242 files); code in TypeScript (148), Python (5), JavaScript (4), CSS (2) and Astro (1). Work enters through 7 doors; ci and Release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bp. People import @mcptoolshop/backprop-trace.",
   "doors": [
@@ -503,7 +439,8 @@
       "stages": [],
       "triggers": [
         "on a pull request to main",
-        "on a push to main"
+        "on a push to main",
+        "or by hand"
       ]
     },
     {
@@ -557,7 +494,8 @@
       "triggers": [
         "on a pull request to main",
         "on a push to main",
-        "on a schedule (`0 6 * * 1`), Monday at 06:00 UTC"
+        "on a schedule (`0 6 * * 1`), Monday at 06:00 UTC",
+        "or by hand"
       ]
     },
     {
@@ -969,7 +907,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-11-12T00:55:45.687Z",
+  "generatedAt": "2026-12-05T18:40:39.490Z",
   "limits": [
     "1 import site names a declared dependency that shares its name with a local module (jax); it is read as the dependency, which is not in this repository.",
     "15 writes and 11 reads use paths built at run time and are not named here.",
@@ -977,7 +915,7 @@
     "10 reads go to the directory the command is run in (fixtures/ and scripts/), not to this repository.",
     "2 writes and 3 reads go to a temporary directory, not to this repository.",
     "21 commands are built at run time and not followed, 20 of them in tests.",
-    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
+    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
