@@ -25,23 +25,23 @@
           "path": ".github/pull_request_template.md"
         },
         {
-          "hash": "f76f8179e1337c6af06b79bd502c9e0514d6f03a92d1a1e4d2b21053cdd31780",
+          "hash": "51cf94900e64d37ade2cd78d884fe42038978f3d157c00947144f7c8f3bbdca5",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "fffaded70c7617c621aabb055a38558e7a8a4feb1c51464323754792b9f55332",
+          "hash": "d6adc666a0f5fb509e208c941e85226a17e4e1ffdd8d06cde308ea62a1f6107d",
           "path": ".github/workflows/codeql.yml"
         },
         {
-          "hash": "9b8732c738bb02bb1bb2459993d2a22fe313e52df59733befb62fd06674bdebc",
+          "hash": "d3d1a1f1773a6cc0e497aeb897abef83e4700533e2aef7752f0c02a3577b5adf",
           "path": ".github/workflows/pack-smoke.yml"
         },
         {
-          "hash": "dd58b88efa9d62888875d220147608e29268f71cf3c4e61cc22272a86c6c4d97",
+          "hash": "4eb7cf282537b2dd08fdf29b941e0c4442a9e762a32f8a153eda42b6359bbcb1",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "24f42f49459f76bd9d5679cdfb3a258b5c44e370b7df92a30f94c5b8e65fafae",
+          "hash": "1c71850303e6a0903bad50355a947325720471ccfd6946051a796abad832a3f1",
           "path": ".github/workflows/release.yml"
         }
       ],
@@ -1140,7 +1140,7 @@
           "path": "package.json"
         },
         {
-          "hash": "a263a13db14231593cf2a01295f479639079465e2b105aa2872c362f16aaa1f7",
+          "hash": "a7291d27bbc7ddbecc7a513acfc20365300dd01490e3b654de6c371feb917c4d",
           "path": "pnpm-lock.yaml"
         },
         {
@@ -1841,7 +1841,7 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "0607a19c4f60b635244a906c7ad2424359b50e20c4a83bc140f202abce4a941e",
+          "hash": "c7c4430187f65ae5492eb9b95e4662ad80a1ec0e0a07c487461e14e709a3d466",
           "path": "site/package-lock.json"
         },
         {
@@ -8868,6 +8868,9 @@
         {
           "cron": "0 6 * * 1",
           "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
         }
       ],
       "uses": [
@@ -9011,6 +9014,9 @@
             "main"
           ],
           "event": "push"
+        },
+        {
+          "event": "workflow_dispatch"
         }
       ],
       "uses": [
@@ -10331,7 +10337,7 @@
   ],
   "engine": "1.26.0",
   "generatedFrom": {
-    "commit": "ce06a6db19c5036966709fb0116f6705a136ee21",
+    "commit": "f598bed7c0c1ba70a8d4119b95465f80b9e6371f",
     "tracked": 450
   },
   "landings": [
