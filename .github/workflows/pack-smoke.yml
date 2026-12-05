@@ -17,6 +17,9 @@ name: pack-smoke
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'LICENSE'
   pull_request:
     branches: [main]
   workflow_dispatch:
