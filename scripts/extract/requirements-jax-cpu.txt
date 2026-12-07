@@ -1,19 +1,17 @@
-# CPU-only JAX + jaxlib pin for the jax-e2e CI lane.
+# CPU-only JAX + jaxlib hash-pinned lockfile for the jax-e2e CI lane.
 #
-# WHY PINNED: the jax-e2e lane validates the LIVE JAX helper
-# (scripts/extract/jax.py) against real JAX. If jax / jaxlib float unpinned, a
-# silent upstream point-release can change XLA CPU codegen, jax.grad tracing, or
-# float64 rounding and turn this lane red (or worse, green on a regression) for
-# reasons unrelated to the PR under test. Pinning makes the live-helper
-# validation reproducible: the lane re-runs byte-for-byte across time, per the
-# PIN_PER_STEP workflow standard.
+# WHY PINNED + HASHED: the jax-e2e lane validates the LIVE JAX helper
+# (scripts/extract/jax.py) against real JAX. Pinning every direct and transitive
+# package with exact SHA-256 hashes (`pip install --require-hashes`) freezes XLA
+# CPU codegen, jax.grad tracing, and float64 rounding while satisfying OpenSSF
+# Scorecard Pinned-Dependencies.
 #
 # WHY THESE VERSIONS: jax/jaxlib 0.4.35 is a CPU wheel set the helper's APIs
 # (jax_enable_x64 float64, jax.grad, jax.make_jaxpr, jax.nn.{sigmoid,softmax})
 # are validated against. jaxlib bundles XLA; pinning it freezes the CPU
 # codegen. The transitive deps (numpy / scipy / ml_dtypes / opt_einsum) are
-# pinned to the exact set resolved during live validation so the env is
-# byte-reproducible.
+# pinned to the exact set resolved during live validation with SHA-256 hashes so
+# the env is byte-reproducible.
 #
 # DETERMINISM CONTRACT (LOAD-BEARING): the helper REFUSES to run unless
 # jax_enable_x64 is True and the device is CPU. JAX defaults to float32; the
@@ -23,16 +21,34 @@
 # the engine's pinned scalar recompute, so the helper is CPU-only. This file
 # pins the CPU jaxlib; the helper enforces x64 + CPU at the extraction boundary.
 #
-# HOW TO BUMP: change a pin here, run the jax-e2e lane, confirm
+# HOW TO INSTALL:
+#   python -m pip install --require-hashes -r scripts/extract/requirements-jax-cpu.txt
+#
+# HOW TO BUMP: update versions + hashes here, run the jax-e2e lane, confirm
 # test/import-jax-helper.jax-e2e.test.ts still passes, and note the bump in
 # CHANGELOG. Do NOT loosen to unbounded ranges — that defeats the purpose.
 #
 # NOTE: this file pins ONLY the CI validation environment. It is NOT a runtime
 # dependency of @mcptoolshop/backprop-trace (the npm package ships no Python
 # deps; the helper is copied into the user's own JAX environment).
-jax==0.4.35
-jaxlib==0.4.35
-numpy==2.5.0
-scipy==1.18.0
-ml_dtypes==0.5.4
-opt_einsum==3.4.0
+jax==0.4.35 \
+    --hash=sha256:fa99e909a31424abfec750019a6dd36f6acc18a6e7d40e2c0086b932cc351325
+jaxlib==0.4.35 \
+    --hash=sha256:04d1db3bf0050d120238bfb9b686b58fefcc4d9dd9e2d96aecd3f68a1f1f5e0a \
+    --hash=sha256:504d0a2e2117724359d99d7e3663022686dcdddd85aa14bdad02008d444481ad \
+    --hash=sha256:dddffce48d7e6057008999aed2d8a9daecc57a48c45a4f8c475e00880eb2e41d
+ml_dtypes==0.5.4 \
+    --hash=sha256:9ad459e99793fa6e13bd5b7e6792c8f9190b4e5a1b45c63aba14a4d0a7f1d5ff \
+    --hash=sha256:c1a953995cccb9e25a4ae19e34316671e4e2edaebe4cf538229b1fc7109087b7
+numpy==2.5.0 \
+    --hash=sha256:6f2d6873e2940c860a309d21e25b1e69af6aaffdd80aa056b04c16380db1c4f2 \
+    --hash=sha256:aaa760137137e8d3c920d27927748215b56014f92667dc9b6c27dfc61249255a \
+    --hash=sha256:c83b664b0e6eee9594fa920cf0639d8af796606d3fad6cc70180c87e4b97c7be \
+    --hash=sha256:ece55976ced6bca95a03ae2839e2e5ccffe8eb6a3e7022415645eb154a81e4e6
+opt_einsum==3.4.0 \
+    --hash=sha256:69bb92469f86a1565195ece4ac0323943e83477171b91d24c35afe028a90d7cd
+scipy==1.18.0 \
+    --hash=sha256:1f55797419e16e7f30cf88ffb3113ce0467f00cfe3f70d5c281730b21769bfc2 \
+    --hash=sha256:265915e79107de9f946b855e50d7470d5893ec3f54b342e1aa6201cbdcd8bb6b \
+    --hash=sha256:71ccc8faa2dd16ac310233203474a8b5cb67f10dedd54a3116d34943f4b19132 \
+    --hash=sha256:9ab7b758be6940954a713ee466e2043e9f6e2ed965c1fce5c91039f4be3d90a9

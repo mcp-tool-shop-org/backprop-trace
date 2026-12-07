@@ -4,16 +4,14 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
-    groups:
-      dev-dependencies:
-        dependency-type: "development"
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
+  - package-ecosystem: "npm"
+    directory: "/site"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
-    groups:
-      actions:
-        patterns:
-          - "*"
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
