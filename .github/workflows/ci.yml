@@ -29,6 +29,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   # ci-future-B-009: detect whether the LIVE-helper import/emission path changed,
   # so the two heavy e2e jobs (each installs a large ML wheel — torch / jaxlib)
@@ -318,8 +321,8 @@ jobs:
       # so the live-helper validation is reproducible (PIN_PER_STEP). An
       # unpinned `pip install torch numpy` lets an upstream point-release change
       # tensor/optimizer semantics under us; the pin freezes the validation env.
-      - name: install CPU torch (pinned)
-        run: python -m pip install --upgrade pip && python -m pip install -r scripts/extract/requirements-cpu.txt --index-url https://download.pytorch.org/whl/cpu
+      - name: install CPU torch (hash-pinned)
+        run: python -m pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r scripts/extract/requirements-cpu.txt
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       # Run ONLY the torch-gated suite. BP_TORCH_PYTHON points the test at the
@@ -364,8 +367,8 @@ jobs:
       # scripts/extract/requirements-jax-cpu.txt so the live-helper validation is
       # reproducible (PIN_PER_STEP). An unpinned `pip install jax` lets an
       # upstream point-release change XLA CPU codegen / jax.grad tracing under us.
-      - name: install CPU jax (pinned)
-        run: python -m pip install --upgrade pip && python -m pip install -r scripts/extract/requirements-jax-cpu.txt
+      - name: install CPU jax (hash-pinned)
+        run: python -m pip install --require-hashes -r scripts/extract/requirements-jax-cpu.txt
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       # Run ONLY the jax-gated suite. BP_JAX_PYTHON points the test at the

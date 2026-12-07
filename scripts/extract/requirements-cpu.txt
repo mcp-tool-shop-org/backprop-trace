@@ -1,24 +1,53 @@
-# CPU-only PyTorch + NumPy pin for the torch-e2e CI lane (ci-future-B-001).
+# CPU-only PyTorch + NumPy hash-pinned lockfile for the torch-e2e CI lane (ci-future-B-001).
 #
-# WHY PINNED: the torch-e2e lane validates the LIVE PyTorch helper
-# (scripts/extract/pytorch.py) against real torch. If torch / numpy float
-# unpinned, a silent upstream point-release can change tensor APIs, optimizer
-# state layout, or float64 rounding and turn this lane red (or worse, green on
-# a regression) for reasons unrelated to the PR under test. Pinning makes the
-# live-helper validation reproducible: the lane re-runs byte-for-byte across
-# time, per the PIN_PER_STEP workflow standard.
+# WHY PINNED + HASHED: the torch-e2e lane validates the LIVE PyTorch helper
+# (scripts/extract/pytorch.py) against real torch. Pinning every direct and
+# transitive package with exact SHA-256 hashes (`pip install --require-hashes`)
+# keeps the validation environment reproducible across runs and satisfies
+# OpenSSF Scorecard Pinned-Dependencies without unpinned runtime installs.
 #
-# WHY THESE VERSIONS: torch 2.5.1 is the latest stable CPU wheel published on
-# https://download.pytorch.org/whl/cpu that the helper's APIs (float64 casts,
-# SGD/Adam/AdamW state, per-param-group flags) are validated against. numpy is
-# capped below 2.2 to match torch 2.5.1's tested ABI.
+# WHY THESE VERSIONS: torch 2.15.0+cpu is the latest stable CPU wheel published
+# on https://download.pytorch.org/whl/cpu with 0 known OSV advisories (fixing
+# the PyTorch <= 2.12.1 advisories, incl. GHSA-rrmf-rvhw-rf47). Its full
+# transitive closure (filelock, fsspec, jinja2, markupsafe, mpmath, networkx,
+# numpy, setuptools, sympy, typing-extensions) is pinned to zero-CVE versions
+# compatible with Python 3.12 CPU wheels.
 #
-# HOW TO BUMP: change a pin here, run the torch-e2e lane, confirm
-# test/import-pytorch-helper.torch-e2e.test.ts still passes, and note the bump
-# in CHANGELOG. Do NOT loosen to unbounded ranges — that defeats the purpose.
+# HOW TO INSTALL:
+#   python -m pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r scripts/extract/requirements-cpu.txt
+#
+# HOW TO BUMP: update versions + hashes here, run the torch-e2e lane, confirm
+# test/import-pytorch-helper.torch-e2e.test.ts still passes, and verify 0 OSV
+# advisories across every listed package.
 #
 # NOTE: this file pins ONLY the CI validation environment. It is NOT a runtime
 # dependency of @mcptoolshop/backprop-trace (the npm package ships no Python
 # deps; the helper is copied into the user's own torch environment).
-torch==2.5.1
-numpy==2.1.3
+filelock==4.3.3 \
+    --hash=sha256:a03c1dac54ffe24bd0e8478b37aa19d8f89186a9ccc90e2acac88ad809deb3b3
+fsspec==2026.9.0 \
+    --hash=sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f
+jinja2==3.1.6 \
+    --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
+markupsafe==3.0.3 \
+    --hash=sha256:1872df69a4de6aead3491198eaf13810b565bdbeec3ae2dc8780f14458ec73ce \
+    --hash=sha256:26a5784ded40c9e318cfc2bdb30fe164bdb8665ded9cd64d500a34fb42067b1c \
+    --hash=sha256:d6dd0be5b5b189d31db7cda48b91d7e0a9795f31430b7f271219ab30f1d3ac9d
+mpmath==1.3.0 \
+    --hash=sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c
+networkx==3.7 \
+    --hash=sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0
+numpy==2.5.4 \
+    --hash=sha256:9cb18a327b49c5c337f972b03682f6a49855525faaf3c0d3e9c96cd0fd8880a8 \
+    --hash=sha256:a7b1b6353e36a7e50de2973a38d705c88ee93adcf120673cee7f45a4a3fa223a \
+    --hash=sha256:b11e8fda06a7d69f15ebf542660b74466c2e51094800c1fb794f47ad4faeef17 \
+    --hash=sha256:fbde6962867ee75b48b0ee29b2b9372ec5d617799dbaf38e82dc0596f2f7738a
+setuptools==84.2.1 \
+    --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2
+sympy==1.14.0 \
+    --hash=sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5
+torch==2.15.0+cpu \
+    --hash=sha256:0955c7e3446326293f48af18fad67872fa31dee5a36a87690eb9e5be8b465be3 \
+    --hash=sha256:5af9fb357790db09e62484b12032304f046c22c4b1895ca88c4cf5987ea369ca
+typing-extensions==4.16.0 \
+    --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
