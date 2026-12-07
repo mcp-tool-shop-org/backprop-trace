@@ -12,6 +12,7 @@
   <a href="https://www.npmjs.com/package/@mcptoolshop/backprop-trace"><img alt="npm" src="https://img.shields.io/npm/v/@mcptoolshop/backprop-trace.svg"></a>
   <a href="https://mcp-tool-shop-org.github.io/backprop-trace/"><img alt="Landing Page" src="https://img.shields.io/badge/landing-page-blue.svg"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/backprop-trace"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/backprop-trace/badge"></a>
+  <a href="https://www.bestpractices.dev/projects/17718"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/17718/badge"></a>
 </p>
 
 A deterministic 26-rule verifier for neural-network training steps. You hand it a receipt naming every factor that contributed to one gradient update; the reconciler re-derives every claim and rejects on disagreement. In the Csmith/CompCert lineage of *"the oracle must not consult the artifact it judges."*
