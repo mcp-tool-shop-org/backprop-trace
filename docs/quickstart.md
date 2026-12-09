@@ -66,7 +66,7 @@ CompCert lineage in the same doc for the academic precedent.
 
 ```bash
 npx bp --version
-# 1.0.0
+# 1.0.1
 
 npx bp --help
 # Usage:
