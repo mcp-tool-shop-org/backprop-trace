@@ -14,6 +14,38 @@ introduces a SEPARATE input-config schema (`topology-input.v0.4.0.json`) that
 validates engine INPUTS — distinct from the receipt schemas that validate
 engine OUTPUTS.
 
+## [1.0.1] - 2026-12-08
+
+Patch release consolidating OpenSSF Scorecard / Best Practices security
+hardening, supply-chain pinning, property-based fuzzing, and CI fixes landed
+since v1.0.0.
+
+### Security
+- **OpenSSF Scorecard & Best Practices** — added scheduled/manual OpenSSF
+  Scorecard SARIF workflow (`.github/workflows/scorecard.yml`) and OpenSSF Best
+  Practices badge; enforced explicit least-privilege `permissions` across
+  workflows and SHA-pinned GitHub Actions.
+- **Supply-chain pinning** — hash-pinned Python CPU helper dependencies
+  (`scripts/extract/requirements-cpu.txt` and
+  `scripts/extract/requirements-jax-cpu.txt`), resolved lockfile advisories
+  (`fast-uri`, `tsx`/`esbuild`, `devalue`), and updated dependency/action
+  groups.
+- **Immutable release pipeline** — hardened `.github/workflows/release.yml`
+  with OIDC Trusted Publishing (Node 26.14.0 / npm >= 11.21.0), SLSA build
+  provenance attestation (`actions/attest-build-provenance`), and atomic draft
+  release staging.
+
+### Added
+- **Deterministic fuzzing** — added `fast-check` property-based fuzz suite
+  (`test/fuzz.property.test.ts`) covering parsers, schema validation, number
+  formatting, hashing/emission, softmax simplex, tolerance checks, and engine
+  reconciliation invariants.
+
+### Changed
+- **CI & repository map** — added Codecov OIDC coverage/test-result uploads,
+  path filters and `workflow_dispatch` triggers across CI workflows, and
+  checked-in Atlas repository map validation (`@dogfood-lab/atlas@1.28.0`).
+
 ## [1.0.0] - 2026-06-23
 
 **v1.0.0 — the sober promotion.** A comprehensive dogfood swarm took
