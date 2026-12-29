@@ -737,7 +737,7 @@ function assertTargetsNormalizedForSoftmaxCE(input: GeneralInput): void {
  * at the importer boundary; engine-direct callers (tests, scripts) get
  * caught here. Symmetric with assertSupportedPolicy + assertFiniteGeneralInput.
  */
-function assertOptimizerConfig(input: GeneralInput): void {
+function assertOptimizerConfig(input: GeneralInput, params: Map<string, Topology["parameters"][number]>): void {
   const oc = input.optimizer_config
   if (oc === undefined) {
     // SGD is the implicit default. If optimizer_state_before is set without
@@ -904,7 +904,7 @@ function assertOptimizerConfig(input: GeneralInput): void {
       )
     }
     for (const pid of input.topology.parameter_order) {
-      const param = input.topology.parameters.find((p) => p.id === pid)!
+      const param = params.get(pid)!
       const isBias = param.role === "hidden_bias" || param.role === "output_bias"
       if (isBias && input.bias_policy.mode === "constant") continue
       const st = input.optimizer_state_before[pid]
@@ -986,7 +986,7 @@ function assertOptimizerConfig(input: GeneralInput): void {
     )
   }
   for (const pid of input.topology.parameter_order) {
-    const param = input.topology.parameters.find((p) => p.id === pid)!
+    const param = params.get(pid)!
     const isBias = param.role === "hidden_bias" || param.role === "output_bias"
     if (isBias && input.bias_policy.mode === "constant") {
       // Constant biases skip update emission; state not needed.
@@ -1153,9 +1153,25 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
   // G-009: reject non-normalized CE+softmax targets (latent false-PASS surface).
   // MUST run after assertFiniteGeneralInput so every output target is present + finite.
   assertTargetsNormalizedForSoftmaxCE(input)
-  assertOptimizerConfig(input)
-
   const t = input.topology
+  const params = new Map(t.parameters.map(p => [p.id, p]))
+  assertOptimizerConfig(input, params)
+  type Param = Topology["parameters"][number]
+  const edges = new Map<UnitId, Map<UnitId, Param>>()
+  const biases = new Map<string, Map<UnitId, Param>>()
+  for (const p of t.parameters) {
+    if (p.from_unit !== undefined && p.to_unit !== undefined) {
+      const targets = edges.get(p.from_unit) ?? new Map<UnitId, Param>()
+      targets.set(p.to_unit, p)
+      edges.set(p.from_unit, targets)
+    } else if (p.applies_to_units) {
+      const targets = biases.get(p.role) ?? new Map<UnitId, Param>()
+      for (const unit of p.applies_to_units) targets.set(unit, p)
+      biases.set(p.role, targets)
+    }
+  }
+  const weight = (from: UnitId, to: UnitId) =>
+    edges.get(from)?.get(to) ?? findWeight(t.parameters, from, to)
   const lr = input.learning_rate
   const before = input.parameters_before
   // v0.9.1 — Adam family dispatch. When optimizer_config.name in {adam, adamw},
@@ -1416,7 +1432,7 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
       const cached = findHiddenBias(t.parameters)
       return (_unit: UnitId): typeof cached => cached
     } else {
-      return (unit: UnitId) => findBiasForUnit(t.parameters, "hidden_bias", unit)
+      return (unit: UnitId) => biases.get("hidden_bias")?.get(unit) ?? findBiasForUnit(t.parameters, "hidden_bias", unit)
     }
   })()
   const resolveOutputBiasParam = (() => {
@@ -1424,7 +1440,7 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
       const cached = findOutputBias(t.parameters)
       return (_unit: UnitId): typeof cached => cached
     } else {
-      return (unit: UnitId) => findBiasForUnit(t.parameters, "output_bias", unit)
+      return (unit: UnitId) => biases.get("output_bias")?.get(unit) ?? findBiasForUnit(t.parameters, "output_bias", unit)
     }
   })()
 
@@ -1433,7 +1449,7 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
   for (const hUnit of t.unit_order.hidden) {
     let net = 0
     for (const iUnit of t.unit_order.input) {
-      const w = findWeight(t.parameters, iUnit, hUnit)
+      const w = weight(iUnit, hUnit)
       const wVal = before[w.id]!
       const xVal = input.inputs[iUnit]!
       net = net + xVal * wVal
@@ -1465,7 +1481,7 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
     for (const oUnit of t.unit_order.output) {
       let net = 0
       for (const hUnit of t.unit_order.hidden) {
-        const w = findWeight(t.parameters, hUnit, oUnit)
+        const w = weight(hUnit, oUnit)
         const wVal = before[w.id]!
         const hOut = forward[hUnit]!.out
         net = net + hOut * wVal
@@ -1487,7 +1503,7 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
     for (const oUnit of t.unit_order.output) {
       let net = 0
       for (const hUnit of t.unit_order.hidden) {
-        const w = findWeight(t.parameters, hUnit, oUnit)
+        const w = weight(hUnit, oUnit)
         const wVal = before[w.id]!
         const hOut = forward[hUnit]!.out
         net = net + hOut * wVal
@@ -1633,7 +1649,7 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
     const contributions: DownstreamContribution[] = []
     let sum = 0
     for (const oUnit of t.unit_order.output) {
-      const w = findWeight(t.parameters, hUnit, oUnit)
+      const w = weight(hUnit, oUnit)
       const wVal = before[w.id]!
       const downstreamSignal = outputErrorSignals[oUnit]!.signal_value
       const value = downstreamSignal * wVal
@@ -1702,7 +1718,7 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
     parametersAfter[pid] = before[pid]!
   }
   for (const pid of t.parameter_order) {
-    const param = t.parameters.find((p) => p.id === pid)!
+    const param = params.get(pid)!
     if (param.role === "hidden_bias" || param.role === "output_bias") {
       if (input.bias_policy.mode === "constant") {
         // Biases are constant — nothing to update; already seeded above.
@@ -1841,7 +1857,7 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
   for (const hUnit of t.unit_order.hidden) {
     let net = 0
     for (const iUnit of t.unit_order.input) {
-      const w = findWeight(t.parameters, iUnit, hUnit)
+      const w = weight(iUnit, hUnit)
       const wVal = parametersAfter[w.id]!
       const xVal = input.inputs[iUnit]!
       net = net + xVal * wVal
@@ -1856,7 +1872,7 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
     for (const oUnit of t.unit_order.output) {
       let net = 0
       for (const hUnit of t.unit_order.hidden) {
-        const w = findWeight(t.parameters, hUnit, oUnit)
+        const w = weight(hUnit, oUnit)
         const wVal = parametersAfter[w.id]!
         const hOut = postUpdateForward[hUnit]!.out
         net = net + hOut * wVal
@@ -1875,7 +1891,7 @@ export function runGeneralStep(input: GeneralInput): GeneralReceipt {
     for (const oUnit of t.unit_order.output) {
       let net = 0
       for (const hUnit of t.unit_order.hidden) {
-        const w = findWeight(t.parameters, hUnit, oUnit)
+        const w = weight(hUnit, oUnit)
         const wVal = parametersAfter[w.id]!
         const hOut = postUpdateForward[hUnit]!.out
         net = net + hOut * wVal
@@ -2305,10 +2321,11 @@ export function runBatchedGeneralStep(input: BatchedGeneralInput): GeneralReceip
   const firstSample = input.per_sample[firstSampleId]!
 
   // 4. Reduce per-parameter gradients (mean/sum across samples).
+  const sampleUpdates = perSampleReceipts.map(r => new Map(r.updates.map(u => [u.parameter_id, u])))
   const reducedGradients: Record<string, number> = {}
   for (const upd of firstReceipt.updates) {
-    const perSampleGrads = perSampleReceipts.map((r) => {
-      const sampleUpd = r.updates.find((u) => u.parameter_id === upd.parameter_id)
+    const perSampleGrads = sampleUpdates.map((updates) => {
+      const sampleUpd = updates.get(upd.parameter_id)
       if (!sampleUpd) {
         throw new Error(
           `runBatchedGeneralStep: parameter_id ${JSON.stringify(upd.parameter_id)} missing in per-sample updates`,

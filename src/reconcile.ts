@@ -85,7 +85,8 @@ import {
 } from "./general-engine.js"
 import type { Topology } from "./topology.js"
 import { emitGeneralReceipt } from "./emit.js"
-import { hashReceipt } from "./hash.js"
+import { createHash } from "node:crypto"
+import { checkReceiptLimits } from "./receipt-limits.js"
 
 /**
  * Tolerance policy — supports both v0.1 scalar form and v0.2+ object form.
@@ -602,10 +603,15 @@ export function sumInOrder<T>(
   getValue: (t: T) => number,
 ): number {
   if (order.length === 0) return 0
+  const firstByKey = new Map<string, T>()
+  for (const item of items) {
+    const key = getKey(item)
+    if (!firstByKey.has(key)) firstByKey.set(key, item)
+  }
   let sum = 0
   let first = true
   for (const key of order) {
-    const item = items.find((it) => getKey(it) === key)
+    const item = firstByKey.get(key)
     if (item === undefined) return Number.NaN
     const v = getValue(item)
     if (first) {
@@ -1181,6 +1187,13 @@ export function reconcileReceipt(receipt: unknown): ReconciliationResult {
         },
       ],
     }
+  }
+  const exceeded = checkReceiptLimits(receipt)
+  if (exceeded) {
+    return { ok: false, failures: [{
+      rule: 0, field_path: exceeded.instancePath, stored: 0, recomputed: 0, delta: 0,
+      tolerance: 0, message: exceeded.message,
+    }] }
   }
   const raw = receipt as { numeric_policy?: unknown; updates?: unknown }
   const np = raw.numeric_policy as { tolerance?: unknown } | undefined
@@ -5162,37 +5175,14 @@ function checkRule16AttestationBinding(
     return
   }
 
-  // Build a copy of the receipt with the digest field stripped, then
-  // hash it via the canonical-byte hasher.
-  let stripped: unknown
-  try {
-    stripped = JSON.parse(JSON.stringify(rawReceipt)) // deep clone
-    const sAttestor = (stripped as { attestor?: { signed_subject_digest?: unknown } }).attestor
-    if (sAttestor) delete sAttestor.signed_subject_digest
-  } catch (err) {
-    failures.push({
-      rule: 16,
-      field_path: "attestor.signed_subject_digest",
-      stored: 0,
-      recomputed: 0,
-      delta: 0,
-      tolerance: 0,
-      message:
-        `Rule 16 (attestation digest binding): could not deep-clone receipt for digest ` +
-        `recomputation: ${err instanceof Error ? err.message : String(err)}.`,
-    })
-    return
-  }
-
+  // Copy only the branch being stripped. The emitter validates its own bytes.
   let recomputedDigest: string
   try {
-    // Canonicalize via the generalized emitter, then hash the canonical
-    // byte stream. emitGeneralReceipt produces deterministic byte output
-    // matching the schema's x-order — the same bytes any other consumer
-    // would derive from the same logical receipt. Pass the bytes string
-    // directly to hashReceipt's string-input overload.
-    const canonicalBytes = emitGeneralReceipt(stripped as unknown as GeneralReceipt)
-    recomputedDigest = `sha256:${hashReceipt(canonicalBytes)}`
+    const receipt = rawReceipt as GeneralReceipt
+    const attestor = { ...receipt.attestor! }
+    delete attestor.signed_subject_digest
+    const bytes = emitGeneralReceipt({ ...receipt, attestor })
+    recomputedDigest = "sha256:" + createHash("sha256").update(bytes).digest("hex")
   } catch (err) {
     failures.push({
       rule: 16,
@@ -5524,17 +5514,14 @@ function checkRule17BundleBinding(
   // canonical bytes, concatenate, sha256, compare.
   let recomputedDigest: string
   try {
-    const parts: string[] = []
-    for (const r of rawReceipts) {
-      const stripped = JSON.parse(JSON.stringify(r)) as Record<string, unknown>
-      const sAttestor = stripped.attestor as { bundle_root_digest?: unknown } | undefined
-      if (sAttestor && typeof sAttestor === "object") {
-        delete sAttestor.bundle_root_digest
-      }
-      parts.push(emitGeneralReceipt(stripped as unknown as GeneralReceipt))
+    const hash = createHash("sha256")
+    for (const raw of rawReceipts) {
+      const receipt = raw as GeneralReceipt
+      const attestor = { ...receipt.attestor! }
+      delete attestor.bundle_root_digest
+      hash.update(emitGeneralReceipt({ ...receipt, attestor }))
     }
-    const pass1Bytes = parts.join("")
-    recomputedDigest = `sha256:${hashReceipt(pass1Bytes)}`
+    recomputedDigest = "sha256:" + hash.digest("hex")
   } catch (err) {
     failures.push({
       rule: 17,

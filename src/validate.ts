@@ -1,3 +1,4 @@
+import { checkReceiptLimits } from "./receipt-limits.js";
 /**
  * Ajv-based JSON-Schema validator for backprop-trace receipts (FT-F-001).
  *
@@ -261,6 +262,8 @@ export function validateReceiptSchema(
 ): ValidationResult {
   const picked = pickSchemaVersion(input, opts);
   const version = picked.version;
+  const exceeded = checkReceiptLimits(input);
+  if (exceeded) return { ok: false, errors: [exceeded], schemaVersion: version };
   const validator = validators.get(version);
   // validators is populated from SCHEMA_VERSIONS at module load — every
   // SchemaVersion is guaranteed present. The non-null assertion is faithful;
