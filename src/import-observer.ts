@@ -2218,8 +2218,9 @@ export function buildObserverReceiptStreamFromSidecar(
 
   // 7. Two-pass emit. Pass 1: bytes without bundle_root_digest, then
   // sha256 the canonical concatenation.
-  const pass1Bytes = steps.map((s) => emitGeneralReceipt(s.receipt)).join("")
-  const bundleRootDigest = `sha256:${createHash("sha256").update(pass1Bytes, "utf8").digest("hex")}`
+  const bundleHash = createHash("sha256")
+  for (const step of steps) bundleHash.update(emitGeneralReceipt(step.receipt))
+  const bundleRootDigest = "sha256:" + bundleHash.digest("hex")
 
   // Pass 2: add bundle_root_digest to every receipt, re-emit.
   for (const s of steps) {
