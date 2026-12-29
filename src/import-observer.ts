@@ -556,114 +556,12 @@ export function buildObserverReceiptFromSidecar(
 
     // 6. Differential check — per-sample forward + per-sample loss + reduced
     // loss. Per-sample comparison is the load-bearing batched check.
-    for (const sid of sidecar.batch.sample_order) {
-      const engineSample = engineReceipt.per_sample?.[sid]
-      const sidecarSample = sidecar.per_sample[sid]
-      if (!engineSample || !sidecarSample) continue
-      // R14-PERSAMPLE-OMISSION mirror — the producer-side verification_state
-      // claim must not be WEAKER than the verifier's (reconcile.ts Rule 14
-      // per-sample COMPLETENESS). Pre-fix this loop used `if (!c) continue`
-      // for a missing per-sample forward unit and `if (typeof cVal !== "number")
-      // continue` for a missing per-sample loss component, so a sidecar that
-      // DROPPED a nested per_sample field still reported differentialPassed=true.
-      // Treat any omitted/incomplete per-sample forward unit or loss field as a
-      // differential disagreement (key-set-EQUAL + both-scalars-present), so a
-      // dropped per-sample field cannot escape the producer's claim by omission.
-      const sForward = sidecarSample.forward ?? {}
-      const eForwardKeys = Object.keys(engineSample.forward)
-      const eForwardSet = new Set<string>(eForwardKeys)
-      for (const uId of eForwardKeys) {
-        const e = engineSample.forward[uId]!
-        const c = sForward[uId]
-        if (!c) {
-          // COMPLETENESS — per-sample forward unit absent from the sidecar.
-          disagreements.push({
-            fieldPath: `per_sample.${sid}.forward.${uId}`,
-            delta: Number.NaN,
-            appliedTolerance: 0,
-            stored: 0,
-            recomputed: 0,
-          })
-          continue
-        }
-        if (typeof c.net !== "number") {
-          disagreements.push({
-            fieldPath: `per_sample.${sid}.forward.${uId}.net`,
-            delta: Number.NaN,
-            appliedTolerance: 0,
-            stored: 0,
-            recomputed: 0,
-          })
-        } else {
-          compare(`per_sample.${sid}.forward.${uId}.net`, e.net, c.net)
-        }
-        if (typeof c.out !== "number") {
-          disagreements.push({
-            fieldPath: `per_sample.${sid}.forward.${uId}.out`,
-            delta: Number.NaN,
-            appliedTolerance: 0,
-            stored: 0,
-            recomputed: 0,
-          })
-        } else {
-          compare(`per_sample.${sid}.forward.${uId}.out`, e.out, c.out)
-        }
-      }
-      // COMPLETENESS — extra per-sample forward unit not produced by the engine.
-      for (const uId of Object.keys(sForward)) {
-        if (!eForwardSet.has(uId)) {
-          disagreements.push({
-            fieldPath: `per_sample.${sid}.forward.${uId}`,
-            delta: Number.NaN,
-            appliedTolerance: 0,
-            stored: 0,
-            recomputed: 0,
-          })
-        }
-      }
-      const sLossPerOutput = sidecarSample.loss?.per_output ?? {}
-      const eLossPerOutputKeys = Object.keys(engineSample.loss.per_output)
-      const eLossPerOutputSet = new Set<string>(eLossPerOutputKeys)
-      for (const uId of eLossPerOutputKeys) {
-        const eVal = engineSample.loss.per_output[uId]!
-        const cVal = sLossPerOutput[uId]
-        if (typeof cVal !== "number") {
-          // COMPLETENESS — per-sample loss component absent from the sidecar.
-          disagreements.push({
-            fieldPath: `per_sample.${sid}.loss.per_output.${uId}`,
-            delta: Number.NaN,
-            appliedTolerance: 0,
-            stored: 0,
-            recomputed: 0,
-          })
-          continue
-        }
-        compare(`per_sample.${sid}.loss.per_output.${uId}`, eVal, cVal)
-      }
-      for (const uId of Object.keys(sLossPerOutput)) {
-        if (!eLossPerOutputSet.has(uId)) {
-          disagreements.push({
-            fieldPath: `per_sample.${sid}.loss.per_output.${uId}`,
-            delta: Number.NaN,
-            appliedTolerance: 0,
-            stored: 0,
-            recomputed: 0,
-          })
-        }
-      }
-      // COMPLETENESS — per-sample loss.total must be present and numeric.
-      if (typeof sidecarSample.loss?.total !== "number") {
-        disagreements.push({
-          fieldPath: `per_sample.${sid}.loss.total`,
-          delta: Number.NaN,
-          appliedTolerance: 0,
-          stored: 0,
-          recomputed: 0,
-        })
-      } else {
-        compare(`per_sample.${sid}.loss.total`, engineSample.loss.total, sidecarSample.loss.total)
-      }
-    }
+    compareBatchedPerSampleFullFieldSet(
+      compare,
+      disagreements,
+      engineReceipt,
+      sidecar,
+    )
     // Reduced loss comparison.
     for (const uId of Object.keys(engineReceipt.loss.per_output)) {
       const eVal = engineReceipt.loss.per_output[uId]!
@@ -1564,6 +1462,128 @@ function compareUnbatchedFullFieldSet(
 }
 
 /**
+ * R14-PERSAMPLE-OMISSION mirror — shared per-sample completeness + tolerance
+ * check for BOTH single-step and multi-step batched imports.
+ *
+ * Ensures producer-side `differentialPassed` / `verification_state` can never
+ * report a match when any per-sample forward unit, net/out scalar, loss
+ * component, or loss.total is omitted, non-numeric, or extra relative to the
+ * engine recompute.
+ */
+function compareBatchedPerSampleFullFieldSet(
+  compare: ObserverCompareFn,
+  disagreements: ObserverImportResult["differentialDisagreements"],
+  engineReceipt: GeneralReceipt,
+  sidecar: FrameworkTraceSidecar,
+): void {
+  if (!sidecar.batch || !sidecar.per_sample) return
+  for (const sid of sidecar.batch.sample_order) {
+    const engineSample = engineReceipt.per_sample?.[sid]
+    const sidecarSample = sidecar.per_sample[sid]
+    if (!engineSample || !sidecarSample) {
+      disagreements.push({
+        fieldPath: `per_sample.${sid}`,
+        delta: Number.NaN,
+        appliedTolerance: 0,
+        stored: 0,
+        recomputed: 0,
+      })
+      continue
+    }
+    const sForward = sidecarSample.forward ?? {}
+    const eForwardKeys = Object.keys(engineSample.forward)
+    const eForwardSet = new Set<string>(eForwardKeys)
+    for (const uId of eForwardKeys) {
+      const e = engineSample.forward[uId]!
+      const c = sForward[uId]
+      if (!c) {
+        disagreements.push({
+          fieldPath: `per_sample.${sid}.forward.${uId}`,
+          delta: Number.NaN,
+          appliedTolerance: 0,
+          stored: 0,
+          recomputed: 0,
+        })
+        continue
+      }
+      if (typeof c.net !== "number") {
+        disagreements.push({
+          fieldPath: `per_sample.${sid}.forward.${uId}.net`,
+          delta: Number.NaN,
+          appliedTolerance: 0,
+          stored: 0,
+          recomputed: 0,
+        })
+      } else {
+        compare(`per_sample.${sid}.forward.${uId}.net`, e.net, c.net)
+      }
+      if (typeof c.out !== "number") {
+        disagreements.push({
+          fieldPath: `per_sample.${sid}.forward.${uId}.out`,
+          delta: Number.NaN,
+          appliedTolerance: 0,
+          stored: 0,
+          recomputed: 0,
+        })
+      } else {
+        compare(`per_sample.${sid}.forward.${uId}.out`, e.out, c.out)
+      }
+    }
+    for (const uId of Object.keys(sForward)) {
+      if (!eForwardSet.has(uId)) {
+        disagreements.push({
+          fieldPath: `per_sample.${sid}.forward.${uId}`,
+          delta: Number.NaN,
+          appliedTolerance: 0,
+          stored: 0,
+          recomputed: 0,
+        })
+      }
+    }
+    const sLossPerOutput = sidecarSample.loss?.per_output ?? {}
+    const eLossPerOutputKeys = Object.keys(engineSample.loss.per_output)
+    const eLossPerOutputSet = new Set<string>(eLossPerOutputKeys)
+    for (const uId of eLossPerOutputKeys) {
+      const eVal = engineSample.loss.per_output[uId]!
+      const cVal = sLossPerOutput[uId]
+      if (typeof cVal !== "number") {
+        disagreements.push({
+          fieldPath: `per_sample.${sid}.loss.per_output.${uId}`,
+          delta: Number.NaN,
+          appliedTolerance: 0,
+          stored: 0,
+          recomputed: 0,
+        })
+        continue
+      }
+      compare(`per_sample.${sid}.loss.per_output.${uId}`, eVal, cVal)
+    }
+    for (const uId of Object.keys(sLossPerOutput)) {
+      if (!eLossPerOutputSet.has(uId)) {
+        disagreements.push({
+          fieldPath: `per_sample.${sid}.loss.per_output.${uId}`,
+          delta: Number.NaN,
+          appliedTolerance: 0,
+          stored: 0,
+          recomputed: 0,
+        })
+      }
+    }
+    if (typeof sidecarSample.loss?.total !== "number") {
+      disagreements.push({
+        fieldPath: `per_sample.${sid}.loss.total`,
+        delta: Number.NaN,
+        appliedTolerance: 0,
+        stored: 0,
+        recomputed: 0,
+      })
+    } else {
+      compare(`per_sample.${sid}.loss.total`, engineSample.loss.total, sidecarSample.loss.total)
+    }
+  }
+}
+
+/**
  * REDUCED (batched) full-field-set differential: the reduced backward +
  * updates + parameters_after at the receipt's top level. Forward + loss are
  * compared PER-SAMPLE by the batched caller (plus reduced loss at top level),
@@ -1707,6 +1727,15 @@ export function buildObserverReceiptStreamFromSidecar(
   // 3. Parse + validate each record.
   const sidecars: FrameworkTraceSidecarV2[] = []
   for (let i = 0; i < lines.length; i += 1) {
+    // ING-2 (multi-step parity) — enforce the 8 MiB per-record pre-parse byte
+    // cap BEFORE JSON.parse / Ajv validation. The whole-stream byte size stays
+    // uncapped so long multi-step training traces remain valid; individual lines
+    // exceeding MAX_SIDECAR_INGEST_BYTES fail immediately with a diagnosable cap
+    // error instead of allocating and parsing unbounded input.
+    assertSidecarWithinIngestCap(
+      lines[i]!,
+      `${callerLabel}: sidecar line ${i + 1}`,
+    )
     let parsed: unknown
     try {
       parsed = JSON.parse(lines[i]!)
@@ -1938,25 +1967,12 @@ export function buildObserverReceiptStreamFromSidecar(
       }
       engineReceipt = runBatchedGeneralStep(batchedInput)
 
-      for (const sid of sidecar.batch.sample_order) {
-        const engineSample = engineReceipt.per_sample?.[sid]
-        const sidecarSample = sidecar.per_sample[sid]
-        if (!engineSample || !sidecarSample) continue
-        for (const uId of Object.keys(engineSample.forward)) {
-          const e = engineSample.forward[uId]!
-          const c = sidecarSample.forward[uId]
-          if (!c) continue
-          compare(`per_sample.${sid}.forward.${uId}.net`, e.net, c.net)
-          compare(`per_sample.${sid}.forward.${uId}.out`, e.out, c.out)
-        }
-        for (const uId of Object.keys(engineSample.loss.per_output)) {
-          const eVal = engineSample.loss.per_output[uId]!
-          const cVal = sidecarSample.loss.per_output[uId]
-          if (typeof cVal !== "number") continue
-          compare(`per_sample.${sid}.loss.per_output.${uId}`, eVal, cVal)
-        }
-        compare(`per_sample.${sid}.loss.total`, engineSample.loss.total, sidecarSample.loss.total)
-      }
+      compareBatchedPerSampleFullFieldSet(
+        compare,
+        disagreements,
+        engineReceipt,
+        sidecar,
+      )
       for (const uId of Object.keys(engineReceipt.loss.per_output)) {
         const eVal = engineReceipt.loss.per_output[uId]!
         const cVal = sidecar.loss.per_output[uId]
