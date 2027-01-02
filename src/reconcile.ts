@@ -85,6 +85,7 @@ import {
 } from "./general-engine.js"
 import type { Topology } from "./topology.js"
 import { emitGeneralReceipt } from "./emit.js"
+import { formatNumberForEngine } from "./runtime-format.js"
 import { createHash } from "node:crypto"
 import { checkReceiptLimits } from "./receipt-limits.js"
 
@@ -3287,9 +3288,125 @@ export function checkRule10(receipts: ReadonlyArray<unknown>): ReconciliationFai
  *     process.exit(1);
  *   }
  */
+export const MAX_MULTI_STEP_RECEIPTS = 10_000
+
+export type ReconcileMultiStepOptions = {
+  /** Precomputed per-record reconciliation results (same length and order as receipts) to avoid running reconcileReceipt twice. */
+  precomputedPerRecord?: ReadonlyArray<ReconciliationResult>
+  /** Maximum number of receipts accepted in a single multi-step bundle (default: MAX_MULTI_STEP_RECEIPTS). */
+  maxReceipts?: number
+}
+
+function findUnemittedFieldDiff(
+  input: unknown,
+  emitted: unknown,
+  path: string,
+): string | null {
+  if (input === emitted) return null
+  if (typeof input === "number" && typeof emitted === "number") {
+    if (Object.is(input, emitted) || input === emitted) return null
+    try {
+      if (Number(formatNumberForEngine(input)) === emitted) return null
+    } catch {
+      // Fall through to report canonical divergence.
+    }
+    return `${path || "<root>"}: value diverged during canonical emission`
+  }
+  if (
+    input === null ||
+    emitted === null ||
+    typeof input !== "object" ||
+    typeof emitted !== "object"
+  ) {
+    return `${path || "<root>"}: value diverged during canonical emission`
+  }
+  if (Array.isArray(input)) {
+    if (!Array.isArray(emitted) || input.length !== emitted.length) {
+      return `${path || "<root>"}: array length diverged during canonical emission`
+    }
+    for (let i = 0; i < input.length; i += 1) {
+      const diff = findUnemittedFieldDiff(input[i], emitted[i], `${path}[${i}]`)
+      if (diff !== null) return diff
+    }
+    return null
+  }
+  if (Array.isArray(emitted)) {
+    return `${path || "<root>"}: object diverged to array during canonical emission`
+  }
+  const inObj = input as Record<string, unknown>
+  const outObj = emitted as Record<string, unknown>
+  const isPostUpdateForward =
+    path === "post_update_forward" || path.endsWith(".post_update_forward")
+  if (
+    isPostUpdateForward &&
+    typeof inObj.units === "object" &&
+    inObj.units !== null &&
+    !Array.isArray(inObj.units) &&
+    !Object.prototype.hasOwnProperty.call(outObj, "units")
+  ) {
+    const flattened: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(inObj)) {
+      if (k !== "units" && v !== undefined) flattened[k] = v
+    }
+    for (const [uKey, uVal] of Object.entries(inObj.units as Record<string, unknown>)) {
+      if (uVal !== undefined) flattened[uKey] = uVal
+    }
+    return findUnemittedFieldDiff(flattened, outObj, path)
+  }
+  const isOptimizerConfig =
+    path === "optimizer_config" || path.endsWith(".optimizer_config")
+  const isReceiptRoot = path === "" || /^receipts\[\d+\]$/.test(path)
+  for (const key of Object.keys(inObj)) {
+    const val = inObj[key]
+    if (val === undefined) continue
+    const childPath = path ? `${path}.${key}` : key
+    if (!Object.prototype.hasOwnProperty.call(outObj, key)) {
+      if (
+        isOptimizerConfig &&
+        ((key === "nesterov" && val === false) ||
+          (key === "dampening" && val === 0))
+      ) {
+        continue
+      }
+      if (
+        isReceiptRoot &&
+        key === "helper" &&
+        (inObj.fixture_status as { authoring_state?: unknown } | undefined)?.authoring_state ===
+          "external_imported" &&
+        inObj.source_framework !== undefined
+      ) {
+        continue
+      }
+      return `${childPath}: unemitted field dropped during canonical emission`
+    }
+    const diff = findUnemittedFieldDiff(val, outObj[key], childPath)
+    if (diff !== null) return diff
+  }
+  return null
+}
+
 export function reconcileMultiStep(
   receipts: ReadonlyArray<unknown>,
+  opts?: ReconcileMultiStepOptions,
 ): ReconciliationResult {
+  const maxReceipts = opts?.maxReceipts ?? MAX_MULTI_STEP_RECEIPTS
+  if (receipts.length > maxReceipts) {
+    return {
+      ok: false,
+      failures: [
+        {
+          rule: 0,
+          field_path: "receipts",
+          stored: receipts.length,
+          recomputed: maxReceipts,
+          delta: receipts.length - maxReceipts,
+          tolerance: 0,
+          message: `Receipt count ${receipts.length} exceeds multi-step verifier limit of ${maxReceipts}.`,
+        },
+      ],
+    }
+  }
+
   const failures: ReconciliationFailure[] = []
   // FIX-1: aggregate the per-record math-gate-skip signal across the bundle.
   // reconcileReceipt returns math_gate_skipped/skipped_rules when a record
@@ -3301,11 +3418,17 @@ export function reconcileMultiStep(
   // the bundle result so the skip is never silently lost in composition.
   const skippedRecordIndices: number[] = []
   const skippedRuleSet = new Set<number>()
+  const precomputed =
+    opts?.precomputedPerRecord && opts.precomputedPerRecord.length === receipts.length
+      ? opts.precomputedPerRecord
+      : undefined
 
-  // Phase 1: per-receipt rules (1-8) on every step.
+  // Phase 1: per-receipt rules (1-8) on every step (reusing caller-supplied
+  // results when provided so callers like `bp verify multi` do not run
+  // per-record reconciliation twice).
   for (let i = 0; i < receipts.length; i++) {
     const r = receipts[i]
-    const result = reconcileReceipt(r)
+    const result = precomputed ? precomputed[i]! : reconcileReceipt(r)
     if (!result.ok) {
       for (const f of result.failures) {
         failures.push({ ...f, field_path: `receipts[${i}].${f.field_path}` })
@@ -5181,7 +5304,23 @@ function checkRule16AttestationBinding(
     const receipt = rawReceipt as GeneralReceipt
     const attestor = { ...receipt.attestor! }
     delete attestor.signed_subject_digest
-    const bytes = emitGeneralReceipt({ ...receipt, attestor })
+    const stripped = { ...receipt, attestor }
+    const bytes = emitGeneralReceipt(stripped)
+    const unemittedDiff = findUnemittedFieldDiff(stripped, JSON.parse(bytes), "")
+    if (unemittedDiff !== null) {
+      failures.push({
+        rule: 16,
+        field_path: "attestor.signed_subject_digest",
+        stored: 0,
+        recomputed: 0,
+        delta: 0,
+        tolerance: 0,
+        message:
+          `Rule 16 (attestation digest binding): receipt contains unhashed or modified field ` +
+          `not preserved by canonical emission (${unemittedDiff}).`,
+      })
+      return
+    }
     recomputedDigest = "sha256:" + createHash("sha256").update(bytes).digest("hex")
   } catch (err) {
     failures.push({
@@ -5511,15 +5650,33 @@ function checkRule17BundleBinding(
   }
 
   // (c) Recompute: strip bundle_root_digest from each receipt, re-emit
-  // canonical bytes, concatenate, sha256, compare.
+  // canonical bytes, verify no unemitted fields were dropped, concatenate,
+  // sha256, compare.
   let recomputedDigest: string
   try {
     const hash = createHash("sha256")
-    for (const raw of rawReceipts) {
-      const receipt = raw as GeneralReceipt
+    for (let i = 0; i < rawReceipts.length; i += 1) {
+      const receipt = rawReceipts[i] as GeneralReceipt
       const attestor = { ...receipt.attestor! }
       delete attestor.bundle_root_digest
-      hash.update(emitGeneralReceipt({ ...receipt, attestor }))
+      const stripped = { ...receipt, attestor }
+      const bytes = emitGeneralReceipt(stripped)
+      const unemittedDiff = findUnemittedFieldDiff(stripped, JSON.parse(bytes), `receipts[${i}]`)
+      if (unemittedDiff !== null) {
+        failures.push({
+          rule: 17,
+          field_path: `receipts[${i}].attestor.bundle_root_digest`,
+          stored: 0,
+          recomputed: 0,
+          delta: 0,
+          tolerance: 0,
+          message:
+            `Rule 17 (trace-bundle binding): receipt[${i}] contains unhashed or modified field ` +
+            `not preserved by canonical emission (${unemittedDiff}).`,
+        })
+        return
+      }
+      hash.update(bytes)
     }
     recomputedDigest = "sha256:" + hash.digest("hex")
   } catch (err) {

@@ -62,63 +62,35 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 5,
+      "added": 0,
       "assigned": 0,
-      "changed": 42,
+      "changed": 2,
       "moved": 0,
-      "parts": 8,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "ci's push trigger now also names `**/*.md` and `LICENSE`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "ci now also runs test/fuzz.property.test.ts and test/receipt-work.test.ts.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "test/fuzz.property.test.ts",
-          "test/receipt-work.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "codeql's push trigger now also names `**/*.md` and `LICENSE`.",
-        "subjects": [
-          ".github/workflows/codeql.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 4 more changes to doors.",
-        "subjects": []
-      },
-      {
         "kind": "counts",
-        "sentence": "5 files added and 42 changed content, across 8 parts.",
+        "sentence": "Nothing structural changed since 2027-01-02; 2 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "eb357a71ec5f8a12cf206ec19505ef4636f4799e",
-      "generatedAt": "2026-12-05T19:35:34.174Z"
+      "commit": "19cec928256045f60750d38625a5c16f91387bba",
+      "generatedAt": "2027-01-02T09:26:19.174Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
-    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "a32551251e65860e6eb050760d90c843bb263731",
+  "commit": "91eef9bc08156b115288bdc5b1b64fd43315bb24",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly JSON data (242 files); code in TypeScript (151), JavaScript (5), Python (5), CSS (2) and Astro (1). Work enters through 8 doors; ci and Release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bp. People import @mcptoolshop/backprop-trace.",
+  "derived": "10 parts, mostly JSON data (242 files); code in TypeScript (153), JavaScript (5), Python (5), CSS (2) and Astro (1). Work enters through 8 doors; ci and Release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bp. People import @mcptoolshop/backprop-trace.",
   "doors": [
     {
       "builds": [
@@ -149,7 +121,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 108
+          "files": 110
         }
       ],
       "runs": [
@@ -200,6 +172,7 @@
         "test/import-pytorch.test.ts",
         "test/import-tensorflow.test.ts",
         "test/import.humanization.test.ts",
+        "test/import.multi-step-guards.test.ts",
         "test/import.sidecar-bounds.test.ts",
         "test/iris.engine.test.ts",
         "test/mazur.engine.test.ts",
@@ -259,10 +232,11 @@
         "test/validate.multi-version.test.ts",
         "test/validate.test.ts",
         "test/verify-engine.test.ts",
+        "test/wave-g15-remediation.test.ts",
         "test/xor.engine.test.ts"
       ],
-      "runsCount": 107,
-      "runsMore": 104,
+      "runsCount": 109,
+      "runsMore": 106,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -301,7 +275,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 108
+          "files": 110
         }
       ],
       "runs": [
@@ -353,6 +327,7 @@
         "test/import-pytorch.test.ts",
         "test/import-tensorflow.test.ts",
         "test/import.humanization.test.ts",
+        "test/import.multi-step-guards.test.ts",
         "test/import.sidecar-bounds.test.ts",
         "test/iris.engine.test.ts",
         "test/mazur.engine.test.ts",
@@ -412,10 +387,11 @@
         "test/validate.multi-version.test.ts",
         "test/validate.test.ts",
         "test/verify-engine.test.ts",
+        "test/wave-g15-remediation.test.ts",
         "test/xor.engine.test.ts"
       ],
-      "runsCount": 108,
-      "runsMore": 105,
+      "runsCount": 110,
+      "runsMore": 107,
       "sends": [
         "publishes to npm",
         "creates a GitHub release"
@@ -951,15 +927,15 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-29T19:49:09.698Z",
+  "generatedAt": "2027-01-02T09:36:49.009Z",
   "limits": [
     "1 import site names a declared dependency that shares its name with a local module (jax); it is read as the dependency, which is not in this repository.",
-    "15 writes and 11 reads use paths built at run time and are not named here.",
+    "15 writes and 10 reads use paths built at run time and are not named here.",
     "15 reads go to a path their caller passes, not to this repository.",
     "10 reads go to the directory the command is run in (fixtures/ and scripts/), not to this repository.",
     "2 writes and 3 reads go to a temporary directory, not to this repository.",
     "21 commands are built at run time and not followed, 20 of them in tests.",
-    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
+    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
@@ -982,7 +958,8 @@
     {
       "files": [
         "src/receipt-limits.ts",
-        "src/emit.ts"
+        "src/emit.ts",
+        "src/runtime-format.ts"
       ],
       "from": "src/reconcile.ts"
     },
@@ -1003,11 +980,11 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 108,
+  "testFiles": 110,
   "testedBy": {
     "examples": 0,
     "scripts": 0,
-    "src": 101
+    "src": 103
   },
   "testedCodeParts": 3,
   "unnamedWrites": 15,

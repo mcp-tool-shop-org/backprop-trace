@@ -2114,7 +2114,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "85b7201f834b006510bafd0fbc19e4bc2dd8101e8dfec29c23f577c24988a423",
+          "hash": "1a95402dd6a63ed55e9d8977e7f4b5e06c100c51e45224a4da16229284e01c66",
           "importNames": [
             {
               "form": "import",
@@ -2139,7 +2139,7 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "a262a869e750d8574e59cf38a86372704d25562366b43b60a6633495516b6bef",
+          "hash": "ecc38dff30c01bce7d61a20e386046904c4bc1d5785b1b49593d73c527d87265",
           "path": "site/src/styles/global.css"
         },
         {
@@ -2162,7 +2162,7 @@
       "unresolvedSites": 0
     },
     {
-      "dynamicReads": 5,
+      "dynamicReads": 4,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 4,
@@ -2202,154 +2202,174 @@
           "entryRule": 1,
           "failurePaths": [
             {
+              "in": "readBoundedFileText",
+              "kind": "throw",
+              "line": 518
+            },
+            {
+              "in": "readStdinText",
+              "kind": "catch",
+              "line": 545
+            },
+            {
+              "in": "readStdinText",
+              "kind": "throw",
+              "line": 547
+            },
+            {
+              "in": "readStdinText",
+              "kind": "throw",
+              "line": 556
+            },
+            {
               "in": "readReceipt",
               "kind": "catch",
-              "line": 561
+              "line": 598
             },
             {
               "in": "readReceipt",
               "kind": "throw",
-              "line": 573
+              "line": 610
             },
             {
               "in": "readMultiRecordJsonl",
               "kind": "throw",
-              "line": 611
+              "line": 648
             },
             {
               "in": "readMultiRecordJsonl",
               "kind": "catch",
-              "line": 616
+              "line": 653
             },
             {
               "in": "readMultiRecordJsonl",
               "kind": "throw",
-              "line": 620
+              "line": 657
             },
             {
               "in": "runVerifyMazur",
               "kind": "catch",
-              "line": 2021
+              "line": 2062
             },
             {
               "in": "runVerifyMazur",
               "kind": "throw",
-              "line": 2025
+              "line": 2066
             },
             {
               "in": "runVerifyMazur",
               "kind": "catch",
-              "line": 2087
+              "line": 2128
             },
             {
               "in": "runVerifyMazur",
               "kind": "catch",
-              "line": 2131
+              "line": 2172
             },
             {
               "in": "runVerifyMazur",
               "kind": "catch",
-              "line": 2263
+              "line": 2304
             },
             {
               "in": "emitGenerated",
               "kind": "catch",
-              "line": 2423
+              "line": 2464
             },
             {
               "in": "emitGenerated",
               "kind": "catch",
-              "line": 2463
+              "line": 2504
             },
             {
               "in": "readInputConfigText",
               "kind": "catch",
-              "line": 2564
+              "line": 2605
             },
             {
               "in": "runGenerateFromConfig",
               "kind": "catch",
-              "line": 2662
+              "line": 2703
             },
             {
               "in": "runScaffoldTopology",
               "kind": "catch",
-              "line": 2787
+              "line": 2828
             },
             {
               "in": "runImportFramework",
               "kind": "catch",
-              "line": 2932
+              "line": 2973
             },
             {
               "in": "runImportFramework",
               "kind": "catch",
-              "line": 2959
+              "line": 3000
             },
             {
               "in": "runImportFrameworkStream",
               "kind": "catch",
-              "line": 3148
+              "line": 3189
             },
             {
               "in": "runImportFrameworkStream",
               "kind": "catch",
-              "line": 3175
+              "line": 3216
             },
             {
               "in": "runVerifyGeneral",
               "kind": "catch",
-              "line": 3305
+              "line": 3346
             },
             {
               "in": "runVerifyGeneral",
               "kind": "throw",
-              "line": 3306
+              "line": 3347
             },
             {
               "in": "runVerifyGeneral",
               "kind": "catch",
-              "line": 3498
+              "line": 3539
             },
             {
               "in": "runVerifyMulti",
               "kind": "catch",
-              "line": 3595
+              "line": 3636
             },
             {
               "in": "runVerifyMulti",
               "kind": "throw",
-              "line": 3596
+              "line": 3637
             },
             {
               "in": "runVerifyMulti",
               "kind": "catch",
-              "line": 3754
+              "line": 3802
             },
             {
               "in": "runValidate",
               "kind": "catch",
-              "line": 3909
+              "line": 3957
             },
             {
               "in": "runReconcileReceipt",
               "kind": "catch",
-              "line": 3960
+              "line": 4008
             },
             {
               "kind": "catch",
-              "line": 4200
+              "line": 4248
             },
             {
               "kind": "catch",
-              "line": 4249
+              "line": 4297
             },
             {
               "kind": "catch",
-              "line": 4298
+              "line": 4346
             }
           ],
-          "hash": "76373c4947f1954959305bdb6a40a954ae11ae0c88ffc880489d4b5a387ca054",
+          "hash": "7307c5254129d7f60398ba096f89db4a36d51743cbda04d78082a0a08057c811",
           "importsFiles": [
             "src/index.ts"
           ],
@@ -2358,7 +2378,7 @@
             {
               "calls": [
                 {
-                  "line": 1698,
+                  "line": 1739,
                   "name": "charCodeAt",
                   "target": null,
                   "via": "damerauLevenshtein"
@@ -2372,7 +2392,7 @@
             {
               "calls": [
                 {
-                  "line": 1698,
+                  "line": 1739,
                   "name": "charCodeAt",
                   "target": null,
                   "via": "damerauLevenshtein"
@@ -2387,7 +2407,7 @@
               "calls": [
                 {
                   "branch": "typeof v === \"number\"",
-                  "line": 812,
+                  "line": 853,
                   "name": "toExponential",
                   "target": null
                 }
@@ -2401,7 +2421,7 @@
               "calls": [
                 {
                   "branch": "typeof v === \"number\"",
-                  "line": 812,
+                  "line": 853,
                   "name": "toExponential",
                   "target": null,
                   "via": "formatDeltaOrTolerance"
@@ -2415,7 +2435,7 @@
             {
               "calls": [
                 {
-                  "line": 1698,
+                  "line": 1739,
                   "name": "charCodeAt",
                   "target": null
                 }
@@ -2428,7 +2448,7 @@
             {
               "calls": [
                 {
-                  "line": 1698,
+                  "line": 1739,
                   "name": "charCodeAt",
                   "target": null,
                   "via": "damerauLevenshtein"
@@ -2442,35 +2462,35 @@
             {
               "calls": [
                 {
-                  "line": 2033,
+                  "line": 2074,
                   "name": "validateReceiptSchema",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 2058,
+                  "line": 2099,
                   "name": "reconcileReceipt",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 2072,
+                  "line": 2113,
                   "name": "verifyEngineReproduces",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 2113,
+                  "line": 2154,
                   "name": "runMazurStep",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 2113,
+                  "line": 2154,
                   "name": "MAZUR_INPUT",
                   "passed": true,
                   "target": {
@@ -2478,7 +2498,7 @@
                   }
                 },
                 {
-                  "line": 2113,
+                  "line": 2154,
                   "name": "emitMazurReceipt",
                   "target": {
                     "file": "src/index.ts"
@@ -2493,14 +2513,14 @@
             {
               "calls": [
                 {
-                  "line": 2484,
+                  "line": 2525,
                   "name": "runMazurStep",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 2484,
+                  "line": 2525,
                   "name": "MAZUR_INPUT",
                   "passed": true,
                   "target": {
@@ -2508,7 +2528,7 @@
                   }
                 },
                 {
-                  "line": 2484,
+                  "line": 2525,
                   "name": "emitMazurReceipt",
                   "target": {
                     "file": "src/index.ts"
@@ -2523,14 +2543,14 @@
             {
               "calls": [
                 {
-                  "line": 3346,
+                  "line": 3387,
                   "name": "validateReceiptSchema",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 3364,
+                  "line": 3405,
                   "name": "reconcileReceipt",
                   "target": {
                     "file": "src/index.ts"
@@ -2545,14 +2565,14 @@
             {
               "calls": [
                 {
-                  "line": 3622,
+                  "line": 3664,
                   "name": "validateReceiptSchema",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 3635,
+                  "line": 3677,
                   "name": "reconcileReceipt",
                   "target": {
                     "file": "src/index.ts"
@@ -2567,7 +2587,7 @@
             {
               "calls": [
                 {
-                  "line": 3920,
+                  "line": 3968,
                   "name": "validateReceiptSchema",
                   "target": {
                     "file": "src/index.ts"
@@ -2582,7 +2602,7 @@
             {
               "calls": [
                 {
-                  "line": 3976,
+                  "line": 4024,
                   "name": "reconcileReceipt",
                   "target": {
                     "file": "src/index.ts"
@@ -2590,7 +2610,7 @@
                 },
                 {
                   "branch": "typeof v === \"number\"",
-                  "line": 812,
+                  "line": 853,
                   "name": "toExponential",
                   "target": null,
                   "via": "formatDeltaOrTolerance"
@@ -4024,14 +4044,14 @@
                       "via": "compare"
                     },
                     {
-                      "line": 761,
+                      "line": 659,
                       "name": "runGeneralStep",
                       "target": {
                         "file": "src/general-engine.ts"
                       }
                     },
                     {
-                      "line": 951,
+                      "line": 849,
                       "name": "emitGeneralReceipt",
                       "target": {
                         "file": "src/emit.ts"
@@ -4123,77 +4143,67 @@
             {
               "in": "assertSidecarNotEmpty",
               "kind": "throw",
-              "line": 988
+              "line": 886
             },
             {
               "in": "assertSidecarOptimizerSupported",
               "kind": "throw",
-              "line": 1018
+              "line": 916
             },
             {
               "in": "assertSidecarCrossReferencesComplete",
               "kind": "throw",
-              "line": 1063
+              "line": 961
             },
             {
               "in": "assertSidecarCrossReferencesComplete",
               "kind": "throw",
-              "line": 1074
+              "line": 972
             },
             {
               "in": "assertSidecarWithinIngestCap",
               "kind": "throw",
-              "line": 1242
+              "line": 1140
             },
             {
               "in": "reject",
               "kind": "throw",
-              "line": 1272
+              "line": 1170
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "throw",
-              "line": 1701
+              "line": 1721
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "catch",
-              "line": 1713
+              "line": 1742
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "throw",
-              "line": 1714
+              "line": 1743
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "throw",
-              "line": 1732
+              "line": 1761
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "throw",
-              "line": 1755
+              "line": 1784
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "throw",
-              "line": 1790
+              "line": 1819
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "throw",
-              "line": 1798
-            },
-            {
-              "in": "buildObserverReceiptStreamFromSidecar",
-              "kind": "throw",
-              "line": 1817
-            },
-            {
-              "in": "buildObserverReceiptStreamFromSidecar",
-              "kind": "throw",
-              "line": 1826
+              "line": 1827
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
@@ -4208,25 +4218,35 @@
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "throw",
-              "line": 1915
+              "line": 1875
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "throw",
-              "line": 1928
+              "line": 1884
+            },
+            {
+              "in": "buildObserverReceiptStreamFromSidecar",
+              "kind": "throw",
+              "line": 1944
+            },
+            {
+              "in": "buildObserverReceiptStreamFromSidecar",
+              "kind": "throw",
+              "line": 1957
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "catch",
-              "line": 2044
+              "line": 2060
             },
             {
               "in": "buildObserverReceiptStreamFromSidecar",
               "kind": "throw",
-              "line": 2050
+              "line": 2066
             }
           ],
-          "hash": "77e9c3631e8788dbc4fece6f4634bfd0b91cec325c9b0f28a5f62f5885c37b44",
+          "hash": "7518bd07c8c748e80736052dafdb2062b6383d9228b8dd6adb478bae1096231d",
           "importsFiles": [
             "src/emit.ts",
             "src/general-engine.ts",
@@ -4239,6 +4259,24 @@
             {
               "calls": [
                 {
+                  "inner": [
+                    {
+                      "line": 195,
+                      "name": "includes",
+                      "target": {
+                        "file": "src/schema-loader.ts"
+                      },
+                      "via": "getFrameworkTraceValidator"
+                    },
+                    {
+                      "line": 204,
+                      "name": "getFrameworkTraceSchema",
+                      "target": {
+                        "file": "src/schema-loader.ts"
+                      },
+                      "via": "getFrameworkTraceValidator"
+                    }
+                  ],
                   "line": 397,
                   "name": "validateFrameworkTraceSidecar",
                   "target": {
@@ -4401,7 +4439,7 @@
                       }
                     }
                   ],
-                  "line": 761,
+                  "line": 659,
                   "name": "runGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
@@ -4418,7 +4456,7 @@
                       "via": "emitAttestor"
                     }
                   ],
-                  "line": 951,
+                  "line": 849,
                   "name": "emitGeneralReceipt",
                   "target": {
                     "file": "src/emit.ts"
@@ -4433,21 +4471,21 @@
             {
               "calls": [
                 {
-                  "line": 1727,
+                  "line": 1756,
                   "name": "validateFrameworkTraceSidecar",
                   "target": {
                     "file": "src/validate.ts"
                   }
                 },
                 {
-                  "line": 1939,
+                  "line": 1968,
                   "name": "runBatchedGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
                   }
                 },
                 {
-                  "line": 1887,
+                  "line": 1916,
                   "name": "applyToleranceCheck",
                   "target": {
                     "file": "src/reconcile.ts"
@@ -4455,14 +4493,14 @@
                   "via": "compare"
                 },
                 {
-                  "line": 2038,
+                  "line": 2054,
                   "name": "runGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
                   }
                 },
                 {
-                  "line": 2222,
+                  "line": 2238,
                   "name": "emitGeneralReceipt",
                   "target": {
                     "file": "src/emit.ts"
@@ -4516,14 +4554,14 @@
                       "via": "compare"
                     },
                     {
-                      "line": 761,
+                      "line": 659,
                       "name": "runGeneralStep",
                       "target": {
                         "file": "src/general-engine.ts"
                       }
                     },
                     {
-                      "line": 951,
+                      "line": 849,
                       "name": "emitGeneralReceipt",
                       "target": {
                         "file": "src/emit.ts"
@@ -4599,14 +4637,14 @@
                       "via": "compare"
                     },
                     {
-                      "line": 761,
+                      "line": 659,
                       "name": "runGeneralStep",
                       "target": {
                         "file": "src/general-engine.ts"
                       }
                     },
                     {
-                      "line": 951,
+                      "line": 849,
                       "name": "emitGeneralReceipt",
                       "target": {
                         "file": "src/emit.ts"
@@ -4743,6 +4781,24 @@
                   "via": "stripBom"
                 },
                 {
+                  "inner": [
+                    {
+                      "line": 168,
+                      "name": "includes",
+                      "target": {
+                        "file": "src/schema-loader.ts"
+                      },
+                      "via": "getInputValidator"
+                    },
+                    {
+                      "line": 176,
+                      "name": "getInputSchema",
+                      "target": {
+                        "file": "src/schema-loader.ts"
+                      },
+                      "via": "getInputValidator"
+                    }
+                  ],
                   "line": 146,
                   "name": "validateTopologyInput",
                   "target": {
@@ -4769,10 +4825,10 @@
             {
               "in": "parseReceipt",
               "kind": "catch",
-              "line": 127
+              "line": 145
             }
           ],
-          "hash": "7221d906de2ecf98a66d7725ba6bcd636e450bdbd06ef939af91c00f504c5418",
+          "hash": "0068c0db397f4ff513172c168761fc010d15f525abdea2a5f2ce2d444c5f5c27",
           "importsFiles": [
             "src/engine.ts",
             "src/parse-input.ts",
@@ -4791,7 +4847,7 @@
                       "target": null
                     }
                   ],
-                  "line": 126,
+                  "line": 144,
                   "name": "stripBom",
                   "target": {
                     "file": "src/parse-input.ts"
@@ -4800,21 +4856,37 @@
                 {
                   "inner": [
                     {
-                      "line": 265,
+                      "line": 303,
                       "name": "checkReceiptLimits",
                       "target": {
                         "file": "src/receipt-limits.ts"
                       }
                     },
                     {
-                      "line": 295,
+                      "line": 147,
+                      "name": "includes",
+                      "target": {
+                        "file": "src/schema-loader.ts"
+                      },
+                      "via": "getReceiptValidator"
+                    },
+                    {
+                      "line": 155,
+                      "name": "getReceiptSchema",
+                      "target": {
+                        "file": "src/schema-loader.ts"
+                      },
+                      "via": "getReceiptValidator"
+                    },
+                    {
+                      "line": 322,
                       "name": "join",
                       "target": {
                         "file": "src/schema-loader.ts"
                       }
                     }
                   ],
-                  "line": 137,
+                  "line": 155,
                   "name": "validateReceiptSchema",
                   "target": {
                     "file": "src/validate.ts"
@@ -4829,14 +4901,14 @@
             {
               "calls": [
                 {
-                  "line": 196,
+                  "line": 225,
                   "name": "stripBom",
                   "target": {
                     "file": "src/parse-input.ts"
                   }
                 },
                 {
-                  "line": 137,
+                  "line": 155,
                   "name": "validateReceiptSchema",
                   "target": {
                     "file": "src/validate.ts"
@@ -4852,7 +4924,7 @@
             {
               "calls": [
                 {
-                  "line": 126,
+                  "line": 144,
                   "name": "stripBom",
                   "target": {
                     "file": "src/parse-input.ts"
@@ -4860,7 +4932,7 @@
                   "via": "parseReceipt"
                 },
                 {
-                  "line": 137,
+                  "line": 155,
                   "name": "validateReceiptSchema",
                   "target": {
                     "file": "src/validate.ts"
@@ -4879,11 +4951,11 @@
           "exports": [
             "checkReceiptLimits"
           ],
-          "hash": "a0e1c7119e26a296c8b506728eaceaa96ab2614cababfbda4f33f8dbbe60fa0e",
+          "hash": "7fd9340cedee4b3c4c2274ff42a48adb7fced2c4f64b4045266433398091abfc",
           "path": "src/receipt-limits.ts"
         },
         {
-          "entry": "reconcileReceipt",
+          "entry": "reconcileMultiStep",
           "entryRule": 4,
           "exports": [
             "applyToleranceCheck",
@@ -4904,40 +4976,46 @@
             {
               "in": "reconcileReceipt",
               "kind": "catch",
-              "line": 1523
+              "line": 1524
+            },
+            {
+              "in": "findUnemittedFieldDiff",
+              "kind": "catch",
+              "line": 3310
             },
             {
               "in": "checkRule14EngineRecomputeDifferential",
               "kind": "throw",
-              "line": 4210
+              "line": 4333
             },
             {
               "in": "checkRule14EngineRecomputeDifferential",
               "kind": "throw",
-              "line": 4226
+              "line": 4349
             },
             {
               "in": "checkRule14EngineRecomputeDifferential",
               "kind": "catch",
-              "line": 4332
+              "line": 4455
             },
             {
               "in": "checkRule16AttestationBinding",
               "kind": "catch",
-              "line": 5186
+              "line": 5325
             },
             {
               "in": "checkRule17BundleBinding",
               "kind": "catch",
-              "line": 5525
+              "line": 5682
             }
           ],
-          "hash": "5de421091e98f327778c9d64a41117c02bd7eb7ab2d062d7fbe91290e0b9c3fb",
+          "hash": "1f5cf269aa907702820b5abffda1a7a694b6f35015401ac001a3f4396e5210a0",
           "importsFiles": [
             "src/emit.ts",
             "src/engine.ts",
             "src/general-engine.ts",
             "src/receipt-limits.ts",
+            "src/runtime-format.ts",
             "src/topology.ts"
           ],
           "path": "src/reconcile.ts",
@@ -4945,11 +5023,76 @@
             {
               "calls": [
                 {
-                  "line": 1191,
+                  "line": 1192,
                   "name": "checkReceiptLimits",
                   "target": {
                     "file": "src/receipt-limits.ts"
                   }
+                },
+                {
+                  "line": 4359,
+                  "name": "runBatchedGeneralStep",
+                  "target": {
+                    "file": "src/general-engine.ts"
+                  },
+                  "via": "checkRule14EngineRecomputeDifferential"
+                },
+                {
+                  "line": 4400,
+                  "name": "runGeneralStep",
+                  "target": {
+                    "file": "src/general-engine.ts"
+                  },
+                  "via": "checkRule14EngineRecomputeDifferential"
+                },
+                {
+                  "line": 5308,
+                  "name": "emitGeneralReceipt",
+                  "target": {
+                    "file": "src/emit.ts"
+                  },
+                  "via": "checkRule16AttestationBinding"
+                },
+                {
+                  "branch": "typeof input === \"number\" && typeof emitted === \"number\"",
+                  "line": 3309,
+                  "name": "formatNumberForEngine",
+                  "target": {
+                    "file": "src/runtime-format.ts"
+                  },
+                  "via": "findUnemittedFieldDiff"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "reconcileReceipt"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "typeof input === \"number\" && typeof emitted === \"number\"",
+                  "line": 3309,
+                  "name": "formatNumberForEngine",
+                  "target": {
+                    "file": "src/runtime-format.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "findUnemittedFieldDiff"
+            },
+            {
+              "calls": [
+                {
+                  "line": 1192,
+                  "name": "checkReceiptLimits",
+                  "target": {
+                    "file": "src/receipt-limits.ts"
+                  },
+                  "via": "reconcileReceipt"
                 },
                 {
                   "inner": [
@@ -5026,7 +5169,7 @@
                       "via": "runGeneralStep"
                     }
                   ],
-                  "line": 4236,
+                  "line": 4359,
                   "name": "runBatchedGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
@@ -5100,7 +5243,7 @@
                       }
                     }
                   ],
-                  "line": 4277,
+                  "line": 4400,
                   "name": "runGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
@@ -5118,52 +5261,53 @@
                       "via": "emitAttestor"
                     }
                   ],
-                  "line": 5184,
+                  "line": 5308,
                   "name": "emitGeneralReceipt",
                   "target": {
                     "file": "src/emit.ts"
                   },
                   "via": "checkRule16AttestationBinding"
-                }
-              ],
-              "exported": true,
-              "invokedAtTopLevel": false,
-              "isDefaultExport": false,
-              "name": "reconcileReceipt"
-            },
-            {
-              "calls": [
-                {
-                  "line": 1191,
-                  "name": "checkReceiptLimits",
-                  "target": {
-                    "file": "src/receipt-limits.ts"
-                  },
-                  "via": "reconcileReceipt"
                 },
                 {
-                  "line": 4236,
-                  "name": "runBatchedGeneralStep",
+                  "branch": "typeof input === \"number\" && typeof emitted === \"number\"",
+                  "inner": [
+                    {
+                      "line": 71,
+                      "name": "toPrecision",
+                      "target": null
+                    },
+                    {
+                      "line": 77,
+                      "name": "formatDecimalStringForFixture",
+                      "target": {
+                        "file": "src/format.ts"
+                      }
+                    }
+                  ],
+                  "line": 3309,
+                  "name": "formatNumberForEngine",
                   "target": {
-                    "file": "src/general-engine.ts"
+                    "file": "src/runtime-format.ts"
                   },
-                  "via": "checkRule14EngineRecomputeDifferential"
+                  "via": "findUnemittedFieldDiff"
                 },
                 {
-                  "line": 4277,
-                  "name": "runGeneralStep",
-                  "target": {
-                    "file": "src/general-engine.ts"
-                  },
-                  "via": "checkRule14EngineRecomputeDifferential"
-                },
-                {
-                  "line": 5184,
+                  "inner": [
+                    {
+                      "line": 1114,
+                      "name": "formatNumberForEngine",
+                      "target": {
+                        "file": "src/runtime-format.ts"
+                      },
+                      "via": "emitAttestor"
+                    }
+                  ],
+                  "line": 5663,
                   "name": "emitGeneralReceipt",
                   "target": {
                     "file": "src/emit.ts"
                   },
-                  "via": "checkRule16AttestationBinding"
+                  "via": "checkRule17BundleBinding"
                 }
               ],
               "exported": true,
@@ -5174,14 +5318,14 @@
             {
               "calls": [
                 {
-                  "line": 4236,
+                  "line": 4359,
                   "name": "runBatchedGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
                   }
                 },
                 {
-                  "line": 4277,
+                  "line": 4400,
                   "name": "runGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
@@ -5196,11 +5340,20 @@
             {
               "calls": [
                 {
-                  "line": 5184,
+                  "line": 5308,
                   "name": "emitGeneralReceipt",
                   "target": {
                     "file": "src/emit.ts"
                   }
+                },
+                {
+                  "branch": "typeof input === \"number\" && typeof emitted === \"number\"",
+                  "line": 3309,
+                  "name": "formatNumberForEngine",
+                  "target": {
+                    "file": "src/runtime-format.ts"
+                  },
+                  "via": "findUnemittedFieldDiff"
                 }
               ],
               "exported": false,
@@ -5211,11 +5364,20 @@
             {
               "calls": [
                 {
-                  "line": 5522,
+                  "line": 5663,
                   "name": "emitGeneralReceipt",
                   "target": {
                     "file": "src/emit.ts"
                   }
+                },
+                {
+                  "branch": "typeof input === \"number\" && typeof emitted === \"number\"",
+                  "line": 3309,
+                  "name": "formatNumberForEngine",
+                  "target": {
+                    "file": "src/runtime-format.ts"
+                  },
+                  "via": "findUnemittedFieldDiff"
                 }
               ],
               "exported": false,
@@ -5537,8 +5699,8 @@
           "path": "src/topology.ts"
         },
         {
-          "entry": "stripInvalidKeywordAnnotations",
-          "entryRule": 1,
+          "entry": "validateReceiptSchema",
+          "entryRule": 4,
           "exports": [
             "validateFrameworkTraceSidecar",
             "validateFrameworkTraceSidecarOrThrow",
@@ -5549,37 +5711,37 @@
           ],
           "failurePaths": [
             {
-              "in": "validateReceiptSchema",
+              "in": "getReceiptValidator",
               "kind": "throw",
-              "line": 273
+              "line": 148
+            },
+            {
+              "in": "getInputValidator",
+              "kind": "throw",
+              "line": 169
+            },
+            {
+              "in": "getFrameworkTraceValidator",
+              "kind": "throw",
+              "line": 197
             },
             {
               "in": "validateReceiptOrThrow",
               "kind": "throw",
-              "line": 414
-            },
-            {
-              "in": "validateTopologyInput",
-              "kind": "throw",
-              "line": 484
+              "line": 441
             },
             {
               "in": "validateTopologyInputOrThrow",
               "kind": "throw",
-              "line": 536
-            },
-            {
-              "in": "validateFrameworkTraceSidecar",
-              "kind": "throw",
-              "line": 604
+              "line": 556
             },
             {
               "in": "validateFrameworkTraceSidecarOrThrow",
               "kind": "throw",
-              "line": 639
+              "line": 652
             }
           ],
-          "hash": "eb50cd8896ada277e1684d16823a641179a16cef3f6ba9a88b7e573a1bf7b05c",
+          "hash": "1ec8aa68379747a54b6d1f0df6666aa00ff5b76cce9aecaa77a7c6deb9bfda1a",
           "importNames": [
             {
               "form": "import",
@@ -5607,12 +5769,6 @@
               "typeOnly": true
             }
           ],
-          "importOrder": [
-            "src/receipt-limits.ts",
-            "src/engine.ts",
-            "src/general-engine.ts",
-            "src/schema-loader.ts"
-          ],
           "importsFiles": [
             "src/engine.ts",
             "src/general-engine.ts",
@@ -5630,14 +5786,96 @@
             {
               "calls": [
                 {
-                  "line": 265,
+                  "line": 147,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  }
+                },
+                {
+                  "line": 155,
+                  "name": "getReceiptSchema",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "getReceiptValidator"
+            },
+            {
+              "calls": [
+                {
+                  "line": 168,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  }
+                },
+                {
+                  "line": 176,
+                  "name": "getInputSchema",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "getInputValidator"
+            },
+            {
+              "calls": [
+                {
+                  "line": 195,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  }
+                },
+                {
+                  "line": 204,
+                  "name": "getFrameworkTraceSchema",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "getFrameworkTraceValidator"
+            },
+            {
+              "calls": [
+                {
+                  "line": 303,
                   "name": "checkReceiptLimits",
                   "target": {
                     "file": "src/receipt-limits.ts"
                   }
                 },
                 {
-                  "line": 295,
+                  "line": 147,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getReceiptValidator"
+                },
+                {
+                  "line": 155,
+                  "name": "getReceiptSchema",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getReceiptValidator"
+                },
+                {
+                  "line": 322,
                   "name": "join",
                   "target": {
                     "file": "src/schema-loader.ts"
@@ -5652,7 +5890,7 @@
             {
               "calls": [
                 {
-                  "line": 265,
+                  "line": 303,
                   "name": "checkReceiptLimits",
                   "target": {
                     "file": "src/receipt-limits.ts"
@@ -5660,7 +5898,23 @@
                   "via": "validateReceiptSchema"
                 },
                 {
-                  "line": 295,
+                  "line": 147,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getReceiptValidator"
+                },
+                {
+                  "line": 155,
+                  "name": "getReceiptSchema",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getReceiptValidator"
+                },
+                {
+                  "line": 322,
                   "name": "join",
                   "target": {
                     "file": "src/schema-loader.ts"
@@ -5672,6 +5926,102 @@
               "invokedAtTopLevel": false,
               "isDefaultExport": false,
               "name": "validateReceiptOrThrow"
+            },
+            {
+              "calls": [
+                {
+                  "line": 168,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getInputValidator"
+                },
+                {
+                  "line": 176,
+                  "name": "getInputSchema",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getInputValidator"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "validateTopologyInput"
+            },
+            {
+              "calls": [
+                {
+                  "line": 168,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getInputValidator"
+                },
+                {
+                  "line": 176,
+                  "name": "getInputSchema",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getInputValidator"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "validateTopologyInputOrThrow"
+            },
+            {
+              "calls": [
+                {
+                  "line": 195,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getFrameworkTraceValidator"
+                },
+                {
+                  "line": 204,
+                  "name": "getFrameworkTraceSchema",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getFrameworkTraceValidator"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "validateFrameworkTraceSidecar"
+            },
+            {
+              "calls": [
+                {
+                  "line": 195,
+                  "name": "includes",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getFrameworkTraceValidator"
+                },
+                {
+                  "line": 204,
+                  "name": "getFrameworkTraceSchema",
+                  "target": {
+                    "file": "src/schema-loader.ts"
+                  },
+                  "via": "getFrameworkTraceValidator"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "validateFrameworkTraceSidecarOrThrow"
             }
           ]
         },
@@ -5797,7 +6147,7 @@
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 101,
+      "testedBy": 103,
       "unresolvedSites": 0
     },
     {
@@ -5980,7 +6330,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "ae8cc09c34424a4117e68ad3777d53332b89b21ef3e30bb0e7566a737a98f249",
+          "hash": "9ab943b92dbe03d286f13ec9d240a1e30a2fe7094c19f7cc66464babbb217475",
           "path": "test/cli.error-envelope.test.ts",
           "spawns": [
             "src/bin/bp.ts"
@@ -6412,6 +6762,23 @@
           "testFramework": "node --test"
         },
         {
+          "hash": "e233f0b552d10616abbf2c4c8677b629e16596c6cbd698648079d0f391dc2ff1",
+          "importOrder": [
+            "src/import-observer.ts",
+            "src/import-pytorch.ts",
+            "src/import-jax.ts",
+            "src/import-tensorflow.ts"
+          ],
+          "importsFiles": [
+            "src/import-jax.ts",
+            "src/import-observer.ts",
+            "src/import-pytorch.ts",
+            "src/import-tensorflow.ts"
+          ],
+          "path": "test/import.multi-step-guards.test.ts",
+          "testFramework": "node --test"
+        },
+        {
           "hash": "9cd705e20cdeb5e5f79bac563afb6d4b9426c4dd235923615ebc6794a9d89b91",
           "importOrder": [
             "src/import-observer.ts",
@@ -6518,7 +6885,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "0abf8f1d34dc19f346cfd1997188dea4999707ad1058c0e62bf8ea31da8cbf04",
+          "hash": "0db352036716abb348dfbe981e02bed2dc3ff8beb123a76d5ddb50c08aa2fbdf",
           "importOrder": [
             "src/general-engine.ts",
             "src/mazur.ts",
@@ -7022,7 +7389,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "848569ac478d9344f45bef98a095ded196bc18eddcf405454586752d259c6de3",
+          "hash": "92fd39bc8a96b490a31027b8d9463be850c30c304494324d986577395fe35981",
           "importOrder": [
             "src/validate.ts",
             "src/schema-loader.ts"
@@ -7047,6 +7414,27 @@
             "src/verify-engine.ts"
           ],
           "path": "test/verify-engine.test.ts",
+          "testFramework": "node --test"
+        },
+        {
+          "hash": "28c558e757a30061386d1ca9bd9382c9b314854ac7eba2ab51ea1a8bf0a5e9c4",
+          "importOrder": [
+            "src/general-engine.ts",
+            "src/mazur.ts",
+            "src/emit.ts",
+            "src/reconcile.ts",
+            "src/parse.ts",
+            "src/receipt-limits.ts"
+          ],
+          "importsFiles": [
+            "src/emit.ts",
+            "src/general-engine.ts",
+            "src/mazur.ts",
+            "src/parse.ts",
+            "src/receipt-limits.ts",
+            "src/reconcile.ts"
+          ],
+          "path": "test/wave-g15-remediation.test.ts",
           "testFramework": "node --test"
         },
         {
@@ -7516,7 +7904,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 108
+          "files": 110
         }
       ],
       "readers": [],
@@ -8147,6 +8535,18 @@
         {
           "job": "byte-equal",
           "matched": true,
+          "path": "test/import.multi-step-guards.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/import.multi-step-guards.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "byte-equal",
+          "matched": true,
           "path": "test/import.sidecar-bounds.test.ts",
           "runKind": "executes"
         },
@@ -8850,6 +9250,18 @@
           "job": "test",
           "matched": true,
           "path": "test/verify-engine.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "byte-equal",
+          "matched": true,
+          "path": "test/wave-g15-remediation.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/wave-g15-remediation.test.ts",
           "runKind": "executes"
         },
         {
@@ -8865,7 +9277,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 110,
+      "runsCount": 112,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -8881,7 +9293,7 @@
       "tests": [
         {
           "coverage": true,
-          "files": 107,
+          "files": 109,
           "job": "test",
           "junit": true,
           "runner": "node --test",
@@ -8891,7 +9303,7 @@
           ]
         },
         {
-          "files": 107,
+          "files": 109,
           "job": "byte-equal",
           "runner": "node --test",
           "step": "5",
@@ -9563,7 +9975,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 108
+          "files": 110
         }
       ],
       "readers": [],
@@ -9879,6 +10291,12 @@
           "job": "verify",
           "matched": true,
           "path": "test/import.humanization.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "test/import.multi-step-guards.test.ts",
           "runKind": "executes"
         },
         {
@@ -10238,11 +10656,17 @@
         {
           "job": "verify",
           "matched": true,
+          "path": "test/wave-g15-remediation.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "matched": true,
           "path": "test/xor.engine.test.ts",
           "runKind": "executes"
         }
       ],
-      "runsCount": 110,
+      "runsCount": 112,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -10268,7 +10692,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 107,
+          "files": 109,
           "job": "verify",
           "runner": "node --test",
           "step": "Verify gate",
@@ -10625,8 +11049,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a32551251e65860e6eb050760d90c843bb263731",
-    "tracked": 455
+    "commit": "91eef9bc08156b115288bdc5b1b64fd43315bb24",
+    "tracked": 457
   },
   "landings": [
     {
@@ -12417,6 +12841,12 @@
           "call": "readFileSync",
           "confidence": "ast",
           "fromTests": true
+        },
+        {
+          "by": "test/import.multi-step-guards.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": "fixtures/external/pytorch.softmax-ce.multi-step-batched.sidecar.jsonl",
@@ -14109,6 +14539,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 108,
+  "testFiles": 110,
   "unassigned": []
 }
