@@ -60,50 +60,58 @@ import {
   type FrameworkTraceSchemaVersion,
 } from "./schema-loader.js";
 
-// Compile both schemas once at module load. Ajv compilation is hot:
-// repeated calls cost a Map lookup, and the cached ValidateFunction is
-// invoked directly by validateReceiptSchema below. A single shared Ajv
-// instance with both schemas compiled into it is the recommended pattern
-// (Ajv docs "Using Ajv with multiple schemas").
-const ajv = new Ajv2020({
-  strict: true,
-  allErrors: false,
-  useDefaults: false,
-  coerceTypes: false,
-  // strictRequired: false because v0.2.0 schema's top-level allOf clauses
-  // use `required: ["step_index"]` and `required: ["trace_id"]` inside
-  // anyOf/not branches to encode the "step_index iff trace_id" mutual
-  // dependency. Those local subschemas don't redeclare the properties
-  // (defined at the top-level properties object) so strictRequired flags
-  // them. The schema is semantically correct — both fields ARE defined
-  // in the top-level properties — so we allow the local-scope omission.
-  strictRequired: false,
-});
-// Register vendor extensions used in schemas/receipt.v{0.1.0,0.2.0}.json as
-// no-op keywords so `strict: true` does not reject them. Both have
-// Ajv-keyword-name-conformant identifiers (`/^[a-z_$][a-z0-9_$:-]*$/i`) and
-// are pure-annotation fields (no validation semantics):
-//   - x-order : declares canonical-emission field order (consumed by
-//               src/emit.ts, NOT by the validator). Same purpose as
-//               OpenAPI's `x-*` vendor extensions.
-//   - x-rule  : declares which reconciler rule a sub-tree belongs to
-//               (consumed by future tooling; informational only).
-// Without these declarations Ajv throws `strict mode: unknown keyword` at
-// compile time. Declaring them as `{}` (no validator) makes Ajv accept the
-// keyword without changing schema semantics.
-//
-// v0.2.0's schema additionally carries `x-changes-from-v0.1.0` — that name
-// contains periods which violate Ajv's keyword-identifier regex
-// (^[a-z_$][a-z0-9_$:-]*$) so it CANNOT be registered via addKeyword. We
-// pre-strip the offending annotation from the loaded schema object below
-// before Ajv sees it. The annotation is purely descriptive (docs-generator
-// metadata) so removal is structurally invisible to downstream validators.
-ajv.addKeyword({ keyword: "x-order" });
-ajv.addKeyword({ keyword: "x-rule" });
-// v0.6: framework-trace.v0.1.0.json declares an `x-purpose` annotation
-// at the schema root naming the schema's audience + role. Pure-annotation
-// (no validation semantics), register as no-op for Ajv strict mode.
-ajv.addKeyword({ keyword: "x-purpose" });
+// Lazily construct a shared Ajv 2020-12 instance and compile each schema
+// version on first use. Eagerly compiling all 17 historical schemas at module
+// load added ~1.2s and ~30 MiB heap to every cold import and CLI command
+// (including `--help`/`--version` and single-version verifications). Once a
+// schema version is compiled, repeated calls remain a Map lookup and invoke
+// the cached ValidateFunction directly.
+let ajvInstance: Ajv2020 | undefined;
+
+function getAjv(): Ajv2020 {
+  if (ajvInstance) return ajvInstance;
+  const instance = new Ajv2020({
+    strict: true,
+    allErrors: false,
+    useDefaults: false,
+    coerceTypes: false,
+    // strictRequired: false because v0.2.0 schema's top-level allOf clauses
+    // use `required: ["step_index"]` and `required: ["trace_id"]` inside
+    // anyOf/not branches to encode the "step_index iff trace_id" mutual
+    // dependency. Those local subschemas don't redeclare the properties
+    // (defined at the top-level properties object) so strictRequired flags
+    // them. The schema is semantically correct — both fields ARE defined
+    // in the top-level properties — so we allow the local-scope omission.
+    strictRequired: false,
+  });
+  // Register vendor extensions used in schemas/receipt.v{0.1.0,0.2.0}.json as
+  // no-op keywords so `strict: true` does not reject them. Both have
+  // Ajv-keyword-name-conformant identifiers (`/^[a-z_$][a-z0-9_$:-]*$/i`) and
+  // are pure-annotation fields (no validation semantics):
+  //   - x-order : declares canonical-emission field order (consumed by
+  //               src/emit.ts, NOT by the validator). Same purpose as
+  //               OpenAPI's `x-*` vendor extensions.
+  //   - x-rule  : declares which reconciler rule a sub-tree belongs to
+  //               (consumed by future tooling; informational only).
+  // Without these declarations Ajv throws `strict mode: unknown keyword` at
+  // compile time. Declaring them as `{}` (no validator) makes Ajv accept the
+  // keyword without changing schema semantics.
+  //
+  // v0.2.0's schema additionally carries `x-changes-from-v0.1.0` — that name
+  // contains periods which violate Ajv's keyword-identifier regex
+  // (^[a-z_$][a-z0-9_$:-]*$) so it CANNOT be registered via addKeyword. We
+  // pre-strip the offending annotation from the loaded schema object below
+  // before Ajv sees it. The annotation is purely descriptive (docs-generator
+  // metadata) so removal is structurally invisible to downstream validators.
+  instance.addKeyword({ keyword: "x-order" });
+  instance.addKeyword({ keyword: "x-rule" });
+  // v0.6: framework-trace.v0.1.0.json declares an `x-purpose` annotation
+  // at the schema root naming the schema's audience + role. Pure-annotation
+  // (no validation semantics), register as no-op for Ajv strict mode.
+  instance.addKeyword({ keyword: "x-purpose" });
+  ajvInstance = instance;
+  return instance;
+}
 
 /**
  * Strip top-level `x-changes-from-*` annotations from a loaded schema
@@ -133,40 +141,70 @@ function stripInvalidKeywordAnnotations(schema: object): object {
 }
 
 const validators = new Map<SchemaVersion, ValidateFunction>();
-for (const v of SCHEMA_VERSIONS) {
-  validators.set(
-    v,
-    ajv.compile(stripInvalidKeywordAnnotations(getReceiptSchema(v))),
+function getReceiptValidator(version: SchemaVersion): ValidateFunction {
+  const cached = validators.get(version);
+  if (cached) return cached;
+  if (!(SCHEMA_VERSIONS as readonly string[]).includes(version)) {
+    throw new Error(
+      `Internal: no compiled validator for schema version ${JSON.stringify(version)}. ` +
+        `This indicates schema-loader.ts SCHEMA_VERSIONS was updated without a ` +
+        `matching schemas/receipt.v${version}.json file.`,
+    );
+  }
+  const compiled = getAjv().compile(
+    stripInvalidKeywordAnnotations(getReceiptSchema(version)),
   );
+  validators.set(version, compiled);
+  return compiled;
 }
 
-// Compile input-schema validators alongside the receipt validators on the
-// SAME Ajv instance. Mirrors the receipt-validator pattern: compile once
-// at module load, cache by version, fail-fast on Ajv-strict violations
-// during compilation. v0.4 ships exactly one input schema ("0.4.0");
-// future input-schema versions append to INPUT_SCHEMA_VERSIONS in
-// schema-loader.ts and land here automatically via the loop.
+// Compile input-schema validators lazily on the SAME Ajv instance.
+// Mirrors the receipt-validator pattern: compile once on first use,
+// cache by version, fail-fast on Ajv-strict violations during compilation.
 const inputValidators = new Map<InputSchemaVersion, ValidateFunction>();
-for (const v of INPUT_SCHEMA_VERSIONS) {
-  inputValidators.set(
-    v,
-    ajv.compile(stripInvalidKeywordAnnotations(getInputSchema(v))),
+function getInputValidator(version: InputSchemaVersion): ValidateFunction {
+  const cached = inputValidators.get(version);
+  if (cached) return cached;
+  if (!(INPUT_SCHEMA_VERSIONS as readonly string[]).includes(version)) {
+    throw new Error(
+      `Internal: no compiled validator for input schema version ${JSON.stringify(version)}. ` +
+        `This indicates schema-loader.ts INPUT_SCHEMA_VERSIONS was updated without a ` +
+        `matching schemas/topology-input.v${version}.json file.`,
+    );
+  }
+  const compiled = getAjv().compile(
+    stripInvalidKeywordAnnotations(getInputSchema(version)),
   );
+  inputValidators.set(version, compiled);
+  return compiled;
 }
 
-// Compile framework-trace sidecar validators (v0.6) on the SAME Ajv
+// Compile framework-trace sidecar validators lazily on the SAME Ajv
 // instance. The framework-trace schema family lives parallel to the
-// topology-input schema family — see schema-loader.ts for the
-// rationale. v0.6 ships exactly one ("0.1.0").
+// topology-input schema family — see schema-loader.ts for the rationale.
 const frameworkTraceValidators = new Map<
   FrameworkTraceSchemaVersion,
   ValidateFunction
 >();
-for (const v of FRAMEWORK_TRACE_SCHEMA_VERSIONS) {
-  frameworkTraceValidators.set(
-    v,
-    ajv.compile(stripInvalidKeywordAnnotations(getFrameworkTraceSchema(v))),
+function getFrameworkTraceValidator(
+  version: FrameworkTraceSchemaVersion,
+): ValidateFunction {
+  const cached = frameworkTraceValidators.get(version);
+  if (cached) return cached;
+  if (
+    !(FRAMEWORK_TRACE_SCHEMA_VERSIONS as readonly string[]).includes(version)
+  ) {
+    throw new Error(
+      `Internal: no compiled validator for framework-trace schema version ${JSON.stringify(version)}. ` +
+        `This indicates schema-loader.ts FRAMEWORK_TRACE_SCHEMA_VERSIONS was updated without a ` +
+        `matching schemas/framework-trace.v${version}.json file.`,
+    );
+  }
+  const compiled = getAjv().compile(
+    stripInvalidKeywordAnnotations(getFrameworkTraceSchema(version)),
   );
+  frameworkTraceValidators.set(version, compiled);
+  return compiled;
 }
 
 /**
@@ -264,18 +302,7 @@ export function validateReceiptSchema(
   const version = picked.version;
   const exceeded = checkReceiptLimits(input);
   if (exceeded) return { ok: false, errors: [exceeded], schemaVersion: version };
-  const validator = validators.get(version);
-  // validators is populated from SCHEMA_VERSIONS at module load — every
-  // SchemaVersion is guaranteed present. The non-null assertion is faithful;
-  // we still guard for the "future SCHEMA_VERSIONS append without a
-  // validator entry" footgun with an explicit throw.
-  if (!validator) {
-    throw new Error(
-      `Internal: no compiled validator for schema version ${JSON.stringify(version)}. ` +
-        `This indicates schema-loader.ts SCHEMA_VERSIONS was updated without a ` +
-        `matching schemas/receipt.v${version}.json file.`,
-    );
-  }
+  const validator = getReceiptValidator(version);
   // io-B-004: when the receipt DECLARED a schema_version this build does not
   // ship, build an actionable "unknown schema_version" diagnostic. The receipt
   // is still validated against the default schema (above), so the dispatched
@@ -479,14 +506,7 @@ export function validateTopologyInput(
   opts?: ValidateInputOptions,
 ): InputValidationResult {
   const version: InputSchemaVersion = opts?.version ?? "0.4.0";
-  const validator = inputValidators.get(version);
-  if (!validator) {
-    throw new Error(
-      `Internal: no compiled validator for input schema version ${JSON.stringify(version)}. ` +
-        `This indicates schema-loader.ts INPUT_SCHEMA_VERSIONS was updated without a ` +
-        `matching schemas/topology-input.v${version}.json file.`,
-    );
-  }
+  const validator = getInputValidator(version);
   if (validator(input)) {
     // The cast is the runtime-trust seam noted in InputValidationResult:
     // JSON-shape conformance is enforced by Ajv; engine-semantic
@@ -599,14 +619,7 @@ export function validateFrameworkTraceSidecar(
     else if (format === "framework-trace.v0.2.0") version = "0.2.0";
     else if (format === "framework-trace.v0.1.0") version = "0.1.0";
   }
-  const validator = frameworkTraceValidators.get(version);
-  if (!validator) {
-    throw new Error(
-      `Internal: no compiled validator for framework-trace schema version ${JSON.stringify(version)}. ` +
-        `This indicates schema-loader.ts FRAMEWORK_TRACE_SCHEMA_VERSIONS was updated without a ` +
-        `matching schemas/framework-trace.v${version}.json file.`,
-    );
-  }
+  const validator = getFrameworkTraceValidator(version);
   if (validator(input)) {
     return { ok: true, sidecar: input, schemaVersion: version };
   }
