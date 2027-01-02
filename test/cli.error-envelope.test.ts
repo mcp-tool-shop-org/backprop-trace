@@ -331,8 +331,8 @@ test("cli-B-007: the '-' stdin path has a TTY guard (STDIN_IS_TTY) instead of a 
   const helperBody = src.slice(fnStart, fnStart + fnEndRel + 2)
   assert.match(
     helperBody,
-    /process\.stdin\.isTTY[\s\S]*readFileSync\(0,/,
-    "readStdinText must check isTTY BEFORE the blocking readFileSync(0, ...)",
+    /process\.stdin\.isTTY[\s\S]*(?:readFileSync|readSync)\(0,/,
+    "readStdinText must check isTTY BEFORE the blocking stdin read on fd 0",
   )
   // Callers must use the helper, not raw stdin reads. readReceipt /
   // readMultiRecordJsonl / readInputConfigText each reference readStdinText.
@@ -346,7 +346,7 @@ test("cli-B-007: the '-' stdin path has a TTY guard (STDIN_IS_TTY) instead of a 
     const cBody = src.slice(cStart, cStart + 1200)
     assert.match(
       cBody,
-      /readStdinText\(\)/,
+      /readStdinText\(/,
       `${caller} must read stdin via the guarded readStdinText() helper`,
     )
   }

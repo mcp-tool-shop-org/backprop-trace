@@ -115,7 +115,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "scripts",
-      "qualifyingSourceCommits": 4,
+      "qualifyingSourceCommits": 1,
       "rebaseline": null
     },
     {
@@ -131,7 +131,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 2,
+      "qualifyingSourceCommits": 3,
       "rebaseline": null
     },
     {
@@ -150,7 +150,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 6,
+      "qualifyingSourceCommits": 3,
       "rebaseline": null
     },
     {
@@ -166,7 +166,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "test",
-      "qualifyingSourceCommits": 7,
+      "qualifyingSourceCommits": 4,
       "rebaseline": null
     }
   ],
@@ -174,33 +174,33 @@
     "definition": "commits is how many commits in the window touch the file, including merges and commits dropped from coupling. lines is added plus deleted in those commits.",
     "files": [
       {
-        "commits": 3,
-        "lines": 36,
+        "commits": 1,
+        "lines": 16,
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 22,
-        "lines": 525,
+        "commits": 16,
+        "lines": 323,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 7,
-        "lines": 26,
+        "commits": 5,
+        "lines": 14,
         "path": ".github/workflows/codeql.yml"
       },
       {
-        "commits": 11,
-        "lines": 36,
+        "commits": 8,
+        "lines": 30,
         "path": ".github/workflows/pack-smoke.yml"
       },
       {
-        "commits": 6,
-        "lines": 54,
+        "commits": 4,
+        "lines": 50,
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 7,
-        "lines": 179,
+        "commits": 4,
+        "lines": 167,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -209,73 +209,18 @@
         "path": ".github/workflows/scorecard.yml"
       },
       {
-        "commits": 2,
-        "lines": 6,
-        "path": ".gitignore"
-      },
-      {
-        "commits": 3,
-        "lines": 116,
+        "commits": 1,
+        "lines": 32,
         "path": "CHANGELOG.md"
       },
       {
         "commits": 2,
-        "lines": 380,
-        "path": "README.es.md"
-      },
-      {
-        "commits": 2,
-        "lines": 388,
-        "path": "README.fr.md"
-      },
-      {
-        "commits": 2,
-        "lines": 396,
-        "path": "README.hi.md"
-      },
-      {
-        "commits": 2,
-        "lines": 388,
-        "path": "README.it.md"
-      },
-      {
-        "commits": 2,
-        "lines": 376,
-        "path": "README.ja.md"
-      },
-      {
-        "commits": 6,
-        "lines": 76,
+        "lines": 2,
         "path": "README.md"
       },
       {
-        "commits": 2,
-        "lines": 360,
-        "path": "README.pt-BR.md"
-      },
-      {
-        "commits": 2,
-        "lines": 364,
-        "path": "README.zh.md"
-      },
-      {
-        "commits": 2,
-        "lines": 96,
-        "path": "SCORECARD.md"
-      },
-      {
-        "commits": 2,
-        "lines": 42,
-        "path": "SECURITY.md"
-      },
-      {
-        "commits": 2,
-        "lines": 88,
-        "path": "SHIP_GATE.md"
-      },
-      {
-        "commits": 8,
-        "lines": 591,
+        "commits": 9,
+        "lines": 634,
         "path": "atlas/README.md"
       },
       {
@@ -284,18 +229,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 8,
-        "lines": 3466,
+        "commits": 9,
+        "lines": 3586,
         "path": "atlas/page.json"
       },
       {
-        "commits": 8,
-        "lines": 11020,
+        "commits": 9,
+        "lines": 11239,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 8,
-        "lines": 30417,
+        "commits": 9,
+        "lines": 31475,
         "path": "atlas/structure.json"
       },
       {
@@ -304,69 +249,9 @@
         "path": "codecov.yml"
       },
       {
-        "commits": 2,
-        "lines": 54,
-        "path": "docs/canonical-emission.md"
-      },
-      {
-        "commits": 2,
-        "lines": 38,
-        "path": "docs/cli.md"
-      },
-      {
-        "commits": 2,
-        "lines": 240,
-        "path": "docs/compliance.md"
-      },
-      {
-        "commits": 2,
-        "lines": 76,
-        "path": "docs/live-helpers.md"
-      },
-      {
-        "commits": 3,
-        "lines": 6,
+        "commits": 1,
+        "lines": 2,
         "path": "docs/quickstart.md"
-      },
-      {
-        "commits": 2,
-        "lines": 128,
-        "path": "docs/reconciliation.md"
-      },
-      {
-        "commits": 2,
-        "lines": 22,
-        "path": "docs/schema.md"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/bad/batch.bad-per-sample-forward-field-dropped.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 34,
-        "path": "fixtures/bad/batch.bad-per-sample-forward-field-dropped.meta.json"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/bad/batch.bad-per-sample-forward-unit-dropped.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 34,
-        "path": "fixtures/bad/batch.bad-per-sample-forward-unit-dropped.meta.json"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/bad/batch.bad-per-sample-loss-total-dropped.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 34,
-        "path": "fixtures/bad/batch.bad-per-sample-loss-total-dropped.meta.json"
       },
       {
         "commits": 1,
@@ -414,103 +299,33 @@
         "path": "fixtures/bad/pytorch-helper.bad-weight-after-divergence.jsonl"
       },
       {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/bad/sgd-coupled-l2.bad-as-decoupled.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 40,
-        "path": "fixtures/bad/sgd-coupled-l2.bad-as-decoupled.meta.json"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/bad/sgd-coupled-l2.bad-decay-dropped.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 36,
-        "path": "fixtures/bad/sgd-coupled-l2.bad-decay-dropped.meta.json"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/bad/sgd-momentum-coupled-l2.bad-wrong-lambda.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 32,
-        "path": "fixtures/bad/sgd-momentum-coupled-l2.bad-wrong-lambda.meta.json"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/bad/softmax-ce.bad-forward-unit-dropped.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 32,
-        "path": "fixtures/bad/softmax-ce.bad-forward-unit-dropped.meta.json"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/external/jax.sgd-live.sidecar.jsonl"
-      },
-      {
-        "commits": 3,
+        "commits": 1,
         "lines": 0,
         "path": "fixtures/external/pytorch.helper-emitted.adamw.sidecar.jsonl"
       },
       {
-        "commits": 4,
+        "commits": 1,
         "lines": 0,
         "path": "fixtures/external/pytorch.helper-emitted.sgd-coupled-l2.sidecar.jsonl"
       },
       {
-        "commits": 3,
+        "commits": 1,
         "lines": 0,
         "path": "fixtures/external/pytorch.helper-emitted.sgd-momentum.sidecar.jsonl"
       },
       {
-        "commits": 3,
+        "commits": 1,
         "lines": 0,
         "path": "fixtures/external/pytorch.helper-emitted.sgd.softmax-ce.sidecar.jsonl"
       },
       {
-        "commits": 3,
+        "commits": 1,
         "lines": 0,
         "path": "fixtures/external/pytorch.sgd-coupled-l2.golden.jsonl"
       },
       {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/hero-classifier.golden.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/hero-classifier.multi-step.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/sgd-coupled-l2.golden.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/sgd-momentum-coupled-l2.golden.jsonl"
-      },
-      {
-        "commits": 2,
-        "lines": 0,
-        "path": "fixtures/sgd-momentum-coupled-l2.multi-step.jsonl"
-      },
-      {
-        "commits": 6,
-        "lines": 19,
+        "commits": 3,
+        "lines": 7,
         "path": "package.json"
       },
       {
@@ -519,63 +334,13 @@
         "path": "pnpm-lock.yaml"
       },
       {
-        "commits": 2,
-        "lines": 42,
-        "path": "schemas/framework-trace.v0.1.0.json"
-      },
-      {
-        "commits": 2,
-        "lines": 42,
-        "path": "schemas/framework-trace.v0.2.0.json"
-      },
-      {
-        "commits": 2,
-        "lines": 42,
-        "path": "schemas/framework-trace.v0.3.0.json"
-      },
-      {
-        "commits": 2,
-        "lines": 46,
-        "path": "schemas/framework-trace.v0.4.0.json"
-      },
-      {
-        "commits": 2,
-        "lines": 46,
-        "path": "schemas/framework-trace.v0.5.0.json"
-      },
-      {
-        "commits": 2,
-        "lines": 46,
-        "path": "schemas/framework-trace.v0.6.0.json"
-      },
-      {
-        "commits": 2,
-        "lines": 46,
-        "path": "schemas/framework-trace.v0.7.0.json"
-      },
-      {
-        "commits": 2,
-        "lines": 1324,
-        "path": "schemas/framework-trace.v0.8.0.json"
-      },
-      {
-        "commits": 2,
-        "lines": 1388,
-        "path": "schemas/receipt.v0.8.0.json"
-      },
-      {
-        "commits": 2,
-        "lines": 132,
-        "path": "scripts/emit-coupled-l2-observer-golden.mjs"
-      },
-      {
-        "commits": 4,
-        "lines": 2252,
+        "commits": 1,
+        "lines": 2,
         "path": "scripts/extract/jax.py"
       },
       {
-        "commits": 4,
-        "lines": 170,
+        "commits": 1,
+        "lines": 2,
         "path": "scripts/extract/pytorch.py"
       },
       {
@@ -584,174 +349,84 @@
         "path": "scripts/extract/requirements-cpu.txt"
       },
       {
-        "commits": 3,
-        "lines": 126,
+        "commits": 1,
+        "lines": 50,
         "path": "scripts/extract/requirements-jax-cpu.txt"
       },
       {
-        "commits": 2,
-        "lines": 570,
-        "path": "scripts/generate-hero-classifier-fixtures.ts"
-      },
-      {
-        "commits": 4,
-        "lines": 384,
+        "commits": 1,
+        "lines": 4,
         "path": "scripts/generate-pytorch-coupled-l2-helper-goldens.py"
       },
       {
-        "commits": 3,
-        "lines": 12,
+        "commits": 1,
+        "lines": 4,
         "path": "scripts/generate-pytorch-helper-goldens.py"
       },
       {
         "commits": 2,
-        "lines": 700,
-        "path": "scripts/generate-sgd-coupled-l2-fixtures.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 6,
-        "path": "scripts/pack-install-smoke.mjs"
-      },
-      {
-        "commits": 3,
-        "lines": 9,
+        "lines": 27,
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 4,
-        "lines": 8253,
+        "commits": 1,
+        "lines": 51,
+        "path": "site/check-a11y.mjs"
+      },
+      {
+        "commits": 5,
+        "lines": 8421,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 1,
-        "lines": 6,
+        "commits": 2,
+        "lines": 19,
         "path": "site/package.json"
       },
       {
-        "commits": 2,
-        "lines": 50,
-        "path": "site/src/content/docs/handbook/architecture.md"
+        "commits": 1,
+        "lines": 2,
+        "path": "site/src/pages/index.astro"
       },
       {
-        "commits": 2,
-        "lines": 24,
-        "path": "site/src/content/docs/handbook/getting-started.md"
-      },
-      {
-        "commits": 2,
-        "lines": 80,
-        "path": "site/src/content/docs/handbook/index.md"
-      },
-      {
-        "commits": 2,
-        "lines": 44,
-        "path": "site/src/content/docs/handbook/reference.md"
-      },
-      {
-        "commits": 2,
-        "lines": 34,
-        "path": "site/src/content/docs/handbook/security.md"
-      },
-      {
-        "commits": 2,
-        "lines": 118,
-        "path": "site/src/content/docs/handbook/usage.md"
-      },
-      {
-        "commits": 2,
-        "lines": 182,
+        "commits": 1,
+        "lines": 2,
         "path": "site/src/site-config.ts"
       },
       {
-        "commits": 4,
-        "lines": 954,
-        "path": "src/bin/bp.ts"
+        "commits": 1,
+        "lines": 10,
+        "path": "site/src/styles/global.css"
       },
       {
-        "commits": 2,
-        "lines": 380,
-        "path": "src/emit.ts"
+        "commits": 1,
+        "lines": 34,
+        "path": "site/src/styles/starlight-custom.css"
       },
       {
-        "commits": 2,
-        "lines": 44,
-        "path": "src/format.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 344,
+        "commits": 1,
+        "lines": 51,
         "path": "src/general-engine.ts"
       },
       {
-        "commits": 3,
-        "lines": 210,
-        "path": "src/hash.ts"
-      },
-      {
         "commits": 2,
-        "lines": 26,
-        "path": "src/import-jax.ts"
-      },
-      {
-        "commits": 5,
-        "lines": 1272,
+        "lines": 275,
         "path": "src/import-observer.ts"
       },
       {
-        "commits": 2,
-        "lines": 14,
-        "path": "src/index.ts"
+        "commits": 1,
+        "lines": 29,
+        "path": "src/receipt-limits.ts"
       },
       {
-        "commits": 5,
-        "lines": 2124,
+        "commits": 1,
+        "lines": 69,
         "path": "src/reconcile.ts"
       },
       {
         "commits": 2,
-        "lines": 54,
-        "path": "src/schema-loader.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 50,
-        "path": "src/topology.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 6,
+        "lines": 202,
         "path": "src/validate.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 154,
-        "path": "test/bp.examples-jax.cli.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 266,
-        "path": "test/bp.help-consistency.cli.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 586,
-        "path": "test/bp.rule-coverage.cli.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 420,
-        "path": "test/bp.unknown-flag.cli.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 234,
-        "path": "test/bp.verify-mazur.cli.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 484,
-        "path": "test/emit.optional-fields.test.ts"
       },
       {
         "commits": 1,
@@ -759,94 +434,19 @@
         "path": "test/fuzz.property.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 264,
-        "path": "test/hash.general-receipt.test.ts"
+        "commits": 1,
+        "lines": 148,
+        "path": "test/import.multi-step-guards.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 640,
-        "path": "test/hero-classifier.engine.test.ts"
+        "commits": 1,
+        "lines": 43,
+        "path": "test/receipt-work.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 580,
-        "path": "test/import-jax-helper.jax-e2e.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 14,
-        "path": "test/import-pytorch-helper.torch-e2e.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 80,
-        "path": "test/import-pytorch-momentum.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 288,
-        "path": "test/import-pytorch.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 618,
-        "path": "test/import.humanization.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 574,
-        "path": "test/import.sidecar-bounds.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 6,
-        "path": "test/pack-install-smoke.presence.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 280,
-        "path": "test/reconcile.bad-external.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 282,
-        "path": "test/reconcile.bad-forward-unit-dropped.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 430,
-        "path": "test/reconcile.bad-per-sample-omission.test.ts"
-      },
-      {
-        "commits": 3,
-        "lines": 76,
-        "path": "test/reconcile.doctrine.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 574,
-        "path": "test/reconcile.rule14-post-update.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 30,
-        "path": "test/schema-loader.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 32,
-        "path": "test/schema-tolerance-ceiling.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 660,
-        "path": "test/sgd-coupled-l2.engine.test.ts"
-      },
-      {
-        "commits": 2,
-        "lines": 284,
-        "path": "test/topology.min-size.test.ts"
+        "commits": 1,
+        "lines": 77,
+        "path": "test/validate.test.ts"
       },
       {
         "commits": 1,
@@ -857,11 +457,11 @@
   },
   "confidence": {
     "level": "low",
-    "reason": "fewer than 25 source files reach 10 revisions in the window"
+    "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-29T19:49:09.698Z",
+  "generatedAt": "2027-01-02T09:26:19.174Z",
   "generatedFrom": {
-    "commit": "a32551251e65860e6eb050760d90c843bb263731"
+    "commit": "19cec928256045f60750d38625a5c16f91387bba"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -875,64 +475,50 @@
     {
       "a": ".github/workflows/codeql.yml",
       "b": ".github/workflows/pack-smoke.yml",
-      "either": 10,
-      "shared": 6,
-      "strength": 0.6
-    },
-    {
-      "a": ".github/workflows/pack-smoke.yml",
-      "b": ".github/workflows/release.yml",
-      "either": 10,
-      "shared": 6,
-      "strength": 0.6
-    },
-    {
-      "a": ".github/workflows/pages.yml",
-      "b": ".github/workflows/release.yml",
-      "either": 7,
-      "shared": 4,
-      "strength": 0.571429
+      "either": 8,
+      "shared": 5,
+      "strength": 0.625
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 6,
-      "shared": 6,
+      "either": 7,
+      "shared": 7,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 6,
-      "shared": 6,
+      "either": 7,
+      "shared": 7,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 6,
-      "shared": 6,
+      "either": 7,
+      "shared": 7,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 6,
-      "shared": 6,
+      "either": 7,
+      "shared": 7,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 6,
-      "shared": 6,
+      "either": 7,
+      "shared": 7,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 6,
-      "shared": 6,
+      "either": 7,
+      "shared": 7,
       "strength": 1
     }
   ],
@@ -945,17 +531,17 @@
     "fallenShared": 3,
     "floor": "fallen",
     "floorHeld": false,
-    "floorTrigger": "revision-depth",
-    "headDate": "2026-12-08T20:42:30-05:00",
-    "inScopeFiles": 460,
+    "floorTrigger": "both",
+    "headDate": "2027-01-02T02:50:46-05:00",
+    "inScopeFiles": 462,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 36,
+    "qualifyingCommits": 28,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-12T01:42:30.000Z",
+    "since": "2026-07-06T07:50:46.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

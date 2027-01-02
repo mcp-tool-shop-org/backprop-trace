@@ -115,10 +115,28 @@ export type ParseResult =
  *              `{ ok: false, error }` with `kind` set to JSON_SYNTAX or
  *              SCHEMA_VIOLATION.
  */
+export const MAX_RECEIPT_TEXT_BYTES = 16 * 1024 * 1024;
+
+export type ParseReceiptOptions = ValidateOptions & {
+  /** Maximum UTF-8 byte length accepted before JSON.parse (default: MAX_RECEIPT_TEXT_BYTES). */
+  maxBytes?: number;
+};
+
 export function parseReceipt(
   text: string,
-  opts?: ValidateOptions,
+  opts?: ParseReceiptOptions,
 ): ParseResult {
+  const maxBytes = opts?.maxBytes ?? MAX_RECEIPT_TEXT_BYTES;
+  const byteLength = Buffer.byteLength(text, "utf-8");
+  if (byteLength > maxBytes) {
+    return {
+      ok: false,
+      error: {
+        kind: "JSON_SYNTAX",
+        message: `Receipt input exceeds maximum allowed size (${byteLength} > ${maxBytes} bytes).`,
+      },
+    };
+  }
   let parsed: unknown;
   try {
     // io-B-002: strip a leading UTF-8 BOM (U+FEFF) so a receipt written via
@@ -188,8 +206,19 @@ export function parseReceipt(
  */
 export function parseReceiptJsonl(
   text: string,
-  opts?: ValidateOptions,
+  opts?: ParseReceiptOptions,
 ): ParseResult {
+  const maxBytes = opts?.maxBytes ?? MAX_RECEIPT_TEXT_BYTES;
+  const byteLength = Buffer.byteLength(text, "utf-8");
+  if (byteLength > maxBytes) {
+    return {
+      ok: false,
+      error: {
+        kind: "JSON_SYNTAX",
+        message: `JSONL input exceeds maximum allowed size (${byteLength} > ${maxBytes} bytes).`,
+      },
+    };
+  }
   // io-B-002: strip a leading BOM before splitting — the mark sits at the very
   // start of the document (ahead of the first record) when a JSONL file is
   // produced by Windows/PowerShell redirection.

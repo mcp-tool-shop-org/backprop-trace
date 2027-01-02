@@ -113,7 +113,7 @@
  * surfaces a clear runtime error pointing at any missing export.
  */
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, readSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { extname, dirname, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -505,7 +505,22 @@ function verboseLog(message: string): void {
  * IS piped (the normal `echo '{...}' | bp validate -` case) isTTY is false and
  * the read proceeds unchanged.
  */
-function readStdinText(): string {
+const MAX_CLI_SINGLE_BYTES = 16 * 1024 * 1024;
+const MAX_CLI_MULTI_BYTES = 64 * 1024 * 1024;
+
+function readBoundedFileText(file: string, maxBytes: number): string {
+  const st = statSync(file);
+  if (st.size > maxBytes) {
+    const err = new Error(
+      `Input file ${file} is ${st.size} bytes, exceeding CLI limit of ${maxBytes} bytes.`,
+    );
+    (err as Error & { code?: string }).code = "BP_INPUT_TOO_LARGE";
+    throw err;
+  }
+  return readFileSync(file, "utf-8");
+}
+
+function readStdinText(maxBytes: number = MAX_CLI_SINGLE_BYTES): string {
   if (process.stdin.isTTY) {
     exitWithUsageError(
       "no data on stdin: the '-' argument means 'read from stdin', but stdin is a " +
@@ -520,7 +535,29 @@ function readStdinText(): string {
       },
     );
   }
-  return readFileSync(0, "utf-8");
+  const chunks: Buffer[] = [];
+  const buf = Buffer.allocUnsafe(65536);
+  let total = 0;
+  for (;;) {
+    let n: number;
+    try {
+      n = readSync(0, buf, 0, buf.length, null);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "EAGAIN") continue;
+      throw err;
+    }
+    if (n === 0) break;
+    total += n;
+    if (total > maxBytes) {
+      const err = new Error(
+        `Stdin input exceeded CLI limit of ${maxBytes} bytes.`,
+      );
+      (err as Error & { code?: string }).code = "BP_INPUT_TOO_LARGE";
+      throw err;
+    }
+    chunks.push(Buffer.from(buf.subarray(0, n)));
+  }
+  return Buffer.concat(chunks, total).toString("utf-8");
 }
 
 /**
@@ -542,11 +579,11 @@ function readStdinText(): string {
  */
 function readReceipt(file: string): unknown {
   if (file === "-") {
-    const raw = readStdinText();
+    const raw = readStdinText(MAX_CLI_SINGLE_BYTES);
     return JSON.parse(raw);
   }
 
-  const raw = readFileSync(file, "utf-8");
+  const raw = readBoundedFileText(file, MAX_CLI_SINGLE_BYTES);
   const ext = extname(file).toLowerCase();
 
   if (ext === ".jsonl") {
@@ -598,9 +635,9 @@ function readReceipt(file: string): unknown {
 function readMultiRecordJsonl(file: string): unknown[] {
   let raw: string;
   if (file === "-") {
-    raw = readStdinText();
+    raw = readStdinText(MAX_CLI_MULTI_BYTES);
   } else {
-    raw = readFileSync(file, "utf-8");
+    raw = readBoundedFileText(file, MAX_CLI_MULTI_BYTES);
   }
   const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
   if (lines.length === 0) {
@@ -699,7 +736,11 @@ function exitOnReadError(err: unknown, file: string): never {
   // misleading, since re-reading the same oversized file can never succeed. Map
   // both to a Tier-1 INPUT_TOO_LARGE envelope naming the ~512MB single-string
   // limit, with an actionable hint and retryable:false.
-  if (codeStr === "ERR_STRING_TOO_LONG" || codeStr === "ERR_FS_FILE_TOO_LARGE") {
+  if (
+    codeStr === "ERR_STRING_TOO_LONG" ||
+    codeStr === "ERR_FS_FILE_TOO_LARGE" ||
+    codeStr === "BP_INPUT_TOO_LARGE"
+  ) {
     exitWithUsageError(
       `input too large to read: ${file}. A single file read is capped at ~512MB ` +
         `(V8's maximum string length); this JSONL exceeds it.`,
@@ -2559,8 +2600,8 @@ function runGenerateIris(): void {
  */
 function readInputConfigText(file: string): string {
   try {
-    if (file === "-") return readStdinText();
-    return readFileSync(file, "utf-8");
+    if (file === "-") return readStdinText(MAX_CLI_SINGLE_BYTES);
+    return readBoundedFileText(file, MAX_CLI_SINGLE_BYTES);
   } catch (err) {
     exitOnReadError(err, file === "-" ? "<stdin>" : file);
   }
@@ -3598,6 +3639,7 @@ function runVerifyMulti(opts: {
 
   const perRecord: MultiSubReport[] = [];
   const typedReceipts: unknown[] = [];
+  const perRecordResults: Array<ReturnType<typeof reconcileReceipt>> = [];
 
   // FIX-1 (cross-wave seam): step indices whose per-record reconcile reported a
   // self-declared math-gate skip (reconcileReceipt returned math_gate_skipped:
@@ -3653,6 +3695,7 @@ function runVerifyMulti(opts: {
             evidence: r.failures,
           };
       typedReceipts.push(validation.receipt);
+      perRecordResults.push(r);
     } else {
       reconcileCheck = {
         name: `reconcile[${i}]`,
@@ -3712,10 +3755,15 @@ function runVerifyMulti(opts: {
           gated_off?: number[];
         };
     const reconcileMultiStep = requireLibExport<
-      (receipts: unknown[]) => MultiStepResult
+      (
+        receipts: unknown[],
+        opts?: { precomputedPerRecord?: ReadonlyArray<ReturnType<typeof reconcileReceipt>> },
+      ) => MultiStepResult
     >("reconcileMultiStep");
     try {
-      const multi = reconcileMultiStep(typedReceipts);
+      const multi = reconcileMultiStep(typedReceipts, {
+        precomputedPerRecord: perRecordResults,
+      });
       // PH-ENG-02: capture the bundle-level rule-coverage partition so the
       // multi report can expose which substantive rules ran across the bundle.
       if (multi.rules_evaluated !== undefined) bundleRulesEvaluated = multi.rules_evaluated;
