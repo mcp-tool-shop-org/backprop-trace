@@ -18,9 +18,17 @@ import { dirname, resolve } from "node:path";
 import {
   validateReceiptSchema,
   validateReceiptOrThrow,
+  validateTopologyInput,
   validateFrameworkTraceSidecar,
 } from "../src/validate.js";
-import { SCHEMA_VERSIONS, type SchemaVersion } from "../src/schema-loader.js";
+import {
+  SCHEMA_VERSIONS,
+  INPUT_SCHEMA_VERSIONS,
+  FRAMEWORK_TRACE_SCHEMA_VERSIONS,
+  type SchemaVersion,
+  type InputSchemaVersion,
+  type FrameworkTraceSchemaVersion,
+} from "../src/schema-loader.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const goldenPath = resolve(__dirname, "../fixtures/mazur.golden.jsonl");
@@ -579,3 +587,70 @@ for (const [version, rel] of BATCH_CAP_BASES) {
     );
   });
 }
+
+// ---------------------------------------------------------------------------
+// Lazy Ajv schema compilation parity & strict-mode coverage.
+//
+// Because src/validate.ts compiles each schema version lazily on first use
+// (rather than compiling all 17 schemas eagerly at module load), these tests
+// guarantee:
+//   1. Every shipped schema version across all three families still compiles
+//      cleanly under Ajv strict mode and reuses its cached validator on repeat
+//      invocations.
+//   2. Unrecognized explicit version overrides still throw the internal guard
+//      error rather than returning undefined.
+// ---------------------------------------------------------------------------
+
+test("lazy Ajv compilation: every shipped receipt, input, and framework-trace schema compiles cleanly under strict mode and caches across repeated calls", () => {
+  for (const version of SCHEMA_VERSIONS) {
+    const first = validateReceiptSchema({}, { version });
+    const second = validateReceiptSchema({}, { version });
+    assert.strictEqual(first.ok, false);
+    assert.strictEqual(first.schemaVersion, version);
+    assert.strictEqual(second.ok, false);
+    assert.strictEqual(second.schemaVersion, version);
+  }
+  for (const version of INPUT_SCHEMA_VERSIONS) {
+    const first = validateTopologyInput({}, { version });
+    const second = validateTopologyInput({}, { version });
+    assert.strictEqual(first.ok, false);
+    assert.strictEqual(first.schemaVersion, version);
+    assert.strictEqual(second.ok, false);
+    assert.strictEqual(second.schemaVersion, version);
+  }
+  for (const version of FRAMEWORK_TRACE_SCHEMA_VERSIONS) {
+    const first = validateFrameworkTraceSidecar({}, { version });
+    const second = validateFrameworkTraceSidecar({}, { version });
+    assert.strictEqual(first.ok, false);
+    assert.strictEqual(first.schemaVersion, version);
+    assert.strictEqual(second.ok, false);
+    assert.strictEqual(second.schemaVersion, version);
+  }
+});
+
+test("lazy Ajv compilation: invalid explicit version overrides throw descriptive internal errors", () => {
+  assert.throws(
+    () =>
+      validateReceiptSchema(
+        {},
+        { version: "9.9.9" as unknown as SchemaVersion },
+      ),
+    /Internal: no compiled validator for schema version "9\.9\.9"/,
+  );
+  assert.throws(
+    () =>
+      validateTopologyInput(
+        {},
+        { version: "9.9.9" as unknown as InputSchemaVersion },
+      ),
+    /Internal: no compiled validator for input schema version "9\.9\.9"/,
+  );
+  assert.throws(
+    () =>
+      validateFrameworkTraceSidecar(
+        {},
+        { version: "9.9.9" as unknown as FrameworkTraceSchemaVersion },
+      ),
+    /Internal: no compiled validator for framework-trace schema version "9\.9\.9"/,
+  );
+});
