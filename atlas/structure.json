@@ -4955,7 +4955,7 @@
           "path": "src/receipt-limits.ts"
         },
         {
-          "entry": "reconcileReceipt",
+          "entry": "reconcileMultiStep",
           "entryRule": 4,
           "exports": [
             "applyToleranceCheck",
@@ -4976,40 +4976,46 @@
             {
               "in": "reconcileReceipt",
               "kind": "catch",
-              "line": 1523
+              "line": 1524
+            },
+            {
+              "in": "findUnemittedFieldDiff",
+              "kind": "catch",
+              "line": 3310
             },
             {
               "in": "checkRule14EngineRecomputeDifferential",
               "kind": "throw",
-              "line": 4289
+              "line": 4333
             },
             {
               "in": "checkRule14EngineRecomputeDifferential",
               "kind": "throw",
-              "line": 4305
+              "line": 4349
             },
             {
               "in": "checkRule14EngineRecomputeDifferential",
               "kind": "catch",
-              "line": 4411
+              "line": 4455
             },
             {
               "in": "checkRule16AttestationBinding",
               "kind": "catch",
-              "line": 5281
+              "line": 5325
             },
             {
               "in": "checkRule17BundleBinding",
               "kind": "catch",
-              "line": 5638
+              "line": 5682
             }
           ],
-          "hash": "ee5aa1c36ff433584e26574c508af451cfffa4ea86dfeb989c005e912e945f3d",
+          "hash": "1f5cf269aa907702820b5abffda1a7a694b6f35015401ac001a3f4396e5210a0",
           "importsFiles": [
             "src/emit.ts",
             "src/engine.ts",
             "src/general-engine.ts",
             "src/receipt-limits.ts",
+            "src/runtime-format.ts",
             "src/topology.ts"
           ],
           "path": "src/reconcile.ts",
@@ -5017,11 +5023,76 @@
             {
               "calls": [
                 {
-                  "line": 1191,
+                  "line": 1192,
                   "name": "checkReceiptLimits",
                   "target": {
                     "file": "src/receipt-limits.ts"
                   }
+                },
+                {
+                  "line": 4359,
+                  "name": "runBatchedGeneralStep",
+                  "target": {
+                    "file": "src/general-engine.ts"
+                  },
+                  "via": "checkRule14EngineRecomputeDifferential"
+                },
+                {
+                  "line": 4400,
+                  "name": "runGeneralStep",
+                  "target": {
+                    "file": "src/general-engine.ts"
+                  },
+                  "via": "checkRule14EngineRecomputeDifferential"
+                },
+                {
+                  "line": 5308,
+                  "name": "emitGeneralReceipt",
+                  "target": {
+                    "file": "src/emit.ts"
+                  },
+                  "via": "checkRule16AttestationBinding"
+                },
+                {
+                  "branch": "typeof input === \"number\" && typeof emitted === \"number\"",
+                  "line": 3309,
+                  "name": "formatNumberForEngine",
+                  "target": {
+                    "file": "src/runtime-format.ts"
+                  },
+                  "via": "findUnemittedFieldDiff"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "reconcileReceipt"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "typeof input === \"number\" && typeof emitted === \"number\"",
+                  "line": 3309,
+                  "name": "formatNumberForEngine",
+                  "target": {
+                    "file": "src/runtime-format.ts"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "findUnemittedFieldDiff"
+            },
+            {
+              "calls": [
+                {
+                  "line": 1192,
+                  "name": "checkReceiptLimits",
+                  "target": {
+                    "file": "src/receipt-limits.ts"
+                  },
+                  "via": "reconcileReceipt"
                 },
                 {
                   "inner": [
@@ -5098,7 +5169,7 @@
                       "via": "runGeneralStep"
                     }
                   ],
-                  "line": 4315,
+                  "line": 4359,
                   "name": "runBatchedGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
@@ -5172,7 +5243,7 @@
                       }
                     }
                   ],
-                  "line": 4356,
+                  "line": 4400,
                   "name": "runGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
@@ -5190,52 +5261,53 @@
                       "via": "emitAttestor"
                     }
                   ],
-                  "line": 5264,
+                  "line": 5308,
                   "name": "emitGeneralReceipt",
                   "target": {
                     "file": "src/emit.ts"
                   },
                   "via": "checkRule16AttestationBinding"
-                }
-              ],
-              "exported": true,
-              "invokedAtTopLevel": false,
-              "isDefaultExport": false,
-              "name": "reconcileReceipt"
-            },
-            {
-              "calls": [
-                {
-                  "line": 1191,
-                  "name": "checkReceiptLimits",
-                  "target": {
-                    "file": "src/receipt-limits.ts"
-                  },
-                  "via": "reconcileReceipt"
                 },
                 {
-                  "line": 4315,
-                  "name": "runBatchedGeneralStep",
+                  "branch": "typeof input === \"number\" && typeof emitted === \"number\"",
+                  "inner": [
+                    {
+                      "line": 71,
+                      "name": "toPrecision",
+                      "target": null
+                    },
+                    {
+                      "line": 77,
+                      "name": "formatDecimalStringForFixture",
+                      "target": {
+                        "file": "src/format.ts"
+                      }
+                    }
+                  ],
+                  "line": 3309,
+                  "name": "formatNumberForEngine",
                   "target": {
-                    "file": "src/general-engine.ts"
+                    "file": "src/runtime-format.ts"
                   },
-                  "via": "checkRule14EngineRecomputeDifferential"
+                  "via": "findUnemittedFieldDiff"
                 },
                 {
-                  "line": 4356,
-                  "name": "runGeneralStep",
-                  "target": {
-                    "file": "src/general-engine.ts"
-                  },
-                  "via": "checkRule14EngineRecomputeDifferential"
-                },
-                {
-                  "line": 5264,
+                  "inner": [
+                    {
+                      "line": 1114,
+                      "name": "formatNumberForEngine",
+                      "target": {
+                        "file": "src/runtime-format.ts"
+                      },
+                      "via": "emitAttestor"
+                    }
+                  ],
+                  "line": 5663,
                   "name": "emitGeneralReceipt",
                   "target": {
                     "file": "src/emit.ts"
                   },
-                  "via": "checkRule16AttestationBinding"
+                  "via": "checkRule17BundleBinding"
                 }
               ],
               "exported": true,
@@ -5246,14 +5318,14 @@
             {
               "calls": [
                 {
-                  "line": 4315,
+                  "line": 4359,
                   "name": "runBatchedGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
                   }
                 },
                 {
-                  "line": 4356,
+                  "line": 4400,
                   "name": "runGeneralStep",
                   "target": {
                     "file": "src/general-engine.ts"
@@ -5268,11 +5340,20 @@
             {
               "calls": [
                 {
-                  "line": 5264,
+                  "line": 5308,
                   "name": "emitGeneralReceipt",
                   "target": {
                     "file": "src/emit.ts"
                   }
+                },
+                {
+                  "branch": "typeof input === \"number\" && typeof emitted === \"number\"",
+                  "line": 3309,
+                  "name": "formatNumberForEngine",
+                  "target": {
+                    "file": "src/runtime-format.ts"
+                  },
+                  "via": "findUnemittedFieldDiff"
                 }
               ],
               "exported": false,
@@ -5283,11 +5364,20 @@
             {
               "calls": [
                 {
-                  "line": 5619,
+                  "line": 5663,
                   "name": "emitGeneralReceipt",
                   "target": {
                     "file": "src/emit.ts"
                   }
+                },
+                {
+                  "branch": "typeof input === \"number\" && typeof emitted === \"number\"",
+                  "line": 3309,
+                  "name": "formatNumberForEngine",
+                  "target": {
+                    "file": "src/runtime-format.ts"
+                  },
+                  "via": "findUnemittedFieldDiff"
                 }
               ],
               "exported": false,
@@ -7327,7 +7417,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "391c0c23dc22ac8495197dda5742e8bb077ce170418729601877178263291b4a",
+          "hash": "28c558e757a30061386d1ca9bd9382c9b314854ac7eba2ab51ea1a8bf0a5e9c4",
           "importOrder": [
             "src/general-engine.ts",
             "src/mazur.ts",
@@ -10959,7 +11049,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "19cec928256045f60750d38625a5c16f91387bba",
+    "commit": "91eef9bc08156b115288bdc5b1b64fd43315bb24",
     "tracked": 457
   },
   "landings": [

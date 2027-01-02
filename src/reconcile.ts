@@ -85,6 +85,7 @@ import {
 } from "./general-engine.js"
 import type { Topology } from "./topology.js"
 import { emitGeneralReceipt } from "./emit.js"
+import { formatNumberForEngine } from "./runtime-format.js"
 import { createHash } from "node:crypto"
 import { checkReceiptLimits } from "./receipt-limits.js"
 
@@ -3302,8 +3303,14 @@ function findUnemittedFieldDiff(
   path: string,
 ): string | null {
   if (input === emitted) return null
-  if (typeof input === "number" && typeof emitted === "number" && input === emitted) {
-    return null
+  if (typeof input === "number" && typeof emitted === "number") {
+    if (Object.is(input, emitted) || input === emitted) return null
+    try {
+      if (Number(formatNumberForEngine(input)) === emitted) return null
+    } catch {
+      // Fall through to report canonical divergence.
+    }
+    return `${path || "<root>"}: value diverged during canonical emission`
   }
   if (
     input === null ||
@@ -3328,11 +3335,48 @@ function findUnemittedFieldDiff(
   }
   const inObj = input as Record<string, unknown>
   const outObj = emitted as Record<string, unknown>
+  const isPostUpdateForward =
+    path === "post_update_forward" || path.endsWith(".post_update_forward")
+  if (
+    isPostUpdateForward &&
+    typeof inObj.units === "object" &&
+    inObj.units !== null &&
+    !Array.isArray(inObj.units) &&
+    !Object.prototype.hasOwnProperty.call(outObj, "units")
+  ) {
+    const flattened: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(inObj)) {
+      if (k !== "units" && v !== undefined) flattened[k] = v
+    }
+    for (const [uKey, uVal] of Object.entries(inObj.units as Record<string, unknown>)) {
+      if (uVal !== undefined) flattened[uKey] = uVal
+    }
+    return findUnemittedFieldDiff(flattened, outObj, path)
+  }
+  const isOptimizerConfig =
+    path === "optimizer_config" || path.endsWith(".optimizer_config")
+  const isReceiptRoot = path === "" || /^receipts\[\d+\]$/.test(path)
   for (const key of Object.keys(inObj)) {
     const val = inObj[key]
     if (val === undefined) continue
     const childPath = path ? `${path}.${key}` : key
     if (!Object.prototype.hasOwnProperty.call(outObj, key)) {
+      if (
+        isOptimizerConfig &&
+        ((key === "nesterov" && val === false) ||
+          (key === "dampening" && val === 0))
+      ) {
+        continue
+      }
+      if (
+        isReceiptRoot &&
+        key === "helper" &&
+        (inObj.fixture_status as { authoring_state?: unknown } | undefined)?.authoring_state ===
+          "external_imported" &&
+        inObj.source_framework !== undefined
+      ) {
+        continue
+      }
       return `${childPath}: unemitted field dropped during canonical emission`
     }
     const diff = findUnemittedFieldDiff(val, outObj[key], childPath)

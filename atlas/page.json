@@ -62,59 +62,33 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 2,
+      "added": 0,
       "assigned": 0,
-      "changed": 11,
+      "changed": 2,
       "moved": 0,
-      "parts": 3,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "ci now also runs test/import.multi-step-guards.test.ts and test/wave-g15-remediation.test.ts.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "test/import.multi-step-guards.test.ts",
-          "test/wave-g15-remediation.test.ts"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also runs test/import.multi-step-guards.test.ts and test/wave-g15-remediation.test.ts.",
-        "subjects": [
-          ".github/workflows/release.yml",
-          "test/import.multi-step-guards.test.ts",
-          "test/wave-g15-remediation.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "fixtures/external/pytorch.softmax-ce.multi-step-batched.sidecar.jsonl is now also read by test/import.multi-step-guards.test.ts.",
-        "subjects": [
-          "fixtures/external/pytorch.softmax-ce.multi-step-batched.sidecar.jsonl",
-          "test/import.multi-step-guards.test.ts"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "2 files added and 11 changed content, across 3 parts.",
+        "sentence": "Nothing structural changed since 2027-01-02; 2 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "a32551251e65860e6eb050760d90c843bb263731",
-      "generatedAt": "2026-12-29T19:49:09.698Z"
+      "commit": "19cec928256045f60750d38625a5c16f91387bba",
+      "generatedAt": "2027-01-02T09:26:19.174Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "19cec928256045f60750d38625a5c16f91387bba",
+  "commit": "91eef9bc08156b115288bdc5b1b64fd43315bb24",
   "defaultBranch": "main",
   "derived": "10 parts, mostly JSON data (242 files); code in TypeScript (153), JavaScript (5), Python (5), CSS (2) and Astro (1). Work enters through 8 doors; ci and Release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bp. People import @mcptoolshop/backprop-trace.",
   "doors": [
@@ -953,7 +927,7 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-02T09:26:19.174Z",
+  "generatedAt": "2027-01-02T09:36:49.009Z",
   "limits": [
     "1 import site names a declared dependency that shares its name with a local module (jax); it is read as the dependency, which is not in this repository.",
     "15 writes and 10 reads use paths built at run time and are not named here.",
@@ -984,7 +958,8 @@
     {
       "files": [
         "src/receipt-limits.ts",
-        "src/emit.ts"
+        "src/emit.ts",
+        "src/runtime-format.ts"
       ],
       "from": "src/reconcile.ts"
     },

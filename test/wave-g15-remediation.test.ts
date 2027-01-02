@@ -145,3 +145,45 @@ test("global.css enforces 24px minimum target size on hero links", () => {
   assert.match(css, /\.hero a/)
   assert.match(css, /min-height:\s*24px/)
 })
+
+test("Rule 17 accepts in-memory multi-step receipts with float64, post_update_forward.units, and forensic helper, while rejecting unemitted tamper", () => {
+  const step0 = runGeneralStep({ ...XOR_INPUT, step_index: 0, trace_id: "g15-inmem" })
+  const step1 = runGeneralStep({
+    ...XOR_INPUT,
+    step_index: 1,
+    trace_id: "g15-inmem",
+    parameters_before: step0.parameters_after,
+  })
+  const makeInMem = (s: ReturnType<typeof runGeneralStep>) => ({
+    ...s,
+    fixture_status: {
+      authoring_state: "external_imported",
+      verification_state: "engine_recompute_matched_within_tolerance",
+      canonical: true,
+    },
+    source_framework: { name: "pytorch", version: "2.4.0" },
+    attestor: { ...TEST_ATTESTOR },
+    helper: { name: "backprop-trace-pytorch-helper", version: "1.0.1" },
+  })
+  const r0 = makeInMem(step0)
+  const r1 = makeInMem(step1)
+  const b0 = emitGeneralReceipt(r0 as unknown as Parameters<typeof emitGeneralReceipt>[0])
+  const b1 = emitGeneralReceipt(r1 as unknown as Parameters<typeof emitGeneralReceipt>[0])
+  const digest = "sha256:" + createHash("sha256").update(b0).update(b1).digest("hex")
+  const bundle = [
+    { ...r0, attestor: { ...r0.attestor, bundle_root_digest: digest } },
+    { ...r1, attestor: { ...r1.attestor, bundle_root_digest: digest } },
+  ]
+  const okRes = reconcileMultiStep(bundle)
+  assert.equal(okRes.ok, true, `expected in-memory observer bundle to pass; got ${okRes.ok ? "" : JSON.stringify(okRes.failures)}`)
+
+  const tampered = [
+    bundle[0]!,
+    { ...bundle[1]!, metadata: { ...bundle[1]!.metadata, unhashed_key: "spoof" } },
+  ]
+  const failRes = reconcileMultiStep(tampered)
+  assert.equal(failRes.ok, false)
+  if (!failRes.ok) {
+    assert.ok(failRes.failures.some((f) => f.rule === 17 && /unhashed_key/.test(f.message ?? "")))
+  }
+})

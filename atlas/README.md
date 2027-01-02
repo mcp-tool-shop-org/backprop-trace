@@ -1,17 +1,14 @@
 # backprop-trace: how it works
 
-Mapped at 2027-01-02 from commit 19cec92 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 91eef9b by Atlas 1.28.0.
 
 ## What this is
 
 10 parts, mostly JSON data (242 files); code in TypeScript (153), JavaScript (5), Python (5), CSS (2) and Astro (1). Work enters through 8 doors; ci and Release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bp. People import @mcptoolshop/backprop-trace.
 
-## What changed since 2026-12-29 (a325512)
+## What changed since 2027-01-02 (19cec92)
 
-- ci now also runs test/import.multi-step-guards.test.ts and test/wave-g15-remediation.test.ts.
-- Release now also runs test/import.multi-step-guards.test.ts and test/wave-g15-remediation.test.ts.
-- fixtures/external/pytorch.softmax-ce.multi-step-batched.sidecar.jsonl is now also read by test/import.multi-step-guards.test.ts.
-- 2 files added and 11 changed content, across 3 parts.
+Nothing structural changed since 2027-01-02; 2 files changed content.
 
 ## What comes in
 
@@ -147,7 +144,7 @@ People write .github/, docs/, the repository root, schemas/ and site/; 15 writes
 
 Read those in order to follow one pull request end to end.
 
-Beside the path, src/reconcile.ts also calls src/receipt-limits.ts and src/emit.ts. Beside the path, src/general-engine.ts also calls src/activations.ts.
+Beside the path, src/reconcile.ts also calls src/receipt-limits.ts, src/emit.ts and src/runtime-format.ts. Beside the path, src/general-engine.ts also calls src/activations.ts.
 
 ## What this map cannot see
 
